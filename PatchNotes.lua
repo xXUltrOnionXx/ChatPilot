@@ -3,6 +3,18 @@ local _, ns = ...
 -- All updates in short, in every language of the game client (newest first).
 -- The first entry is what the thank-you window shows after an update.
 ns.PATCHNOTES = {
+	{ v = "1.11.5",
+		de = { "Behoben: Namensvorschläge über @ funktionieren jetzt auch im Kampf und in Dungeons, solange der Text in der Eingabezeile lesbar ist; ein eingeschränktes Gruppenmitglied blendet die übrigen nicht mehr aus" },
+		en = { "Fixed: name suggestions via @ now also work in combat and in dungeons as long as the text in the input box is readable; one restricted group member no longer hides the others" },
+		fr = { "Corrigé : les suggestions de noms via @ fonctionnent aussi en combat et en donjon tant que le texte de la zone de saisie est lisible ; un membre de groupe restreint ne masque plus les autres" },
+		es = { "Corregido: las sugerencias de nombres con @ ahora también funcionan en combate y en mazmorras mientras el texto del cuadro de entrada sea legible; un miembro del grupo restringido ya no oculta a los demás" },
+		it = { "Corretto: i suggerimenti di nomi con @ ora funzionano anche in combattimento e nei dungeon finché il testo della casella di input è leggibile; un membro del gruppo limitato non nasconde più gli altri" },
+		pt = { "Corrigido: as sugestões de nomes com @ agora também funcionam em combate e em masmorras enquanto o texto da caixa de entrada estiver legível; um membro do grupo restrito não esconde mais os outros" },
+		ru = { "Исправлено: подсказки имён через @ теперь работают и в бою, и в подземельях, пока текст в поле ввода читаем; один ограниченный участник группы больше не скрывает остальных" },
+		ko = { "수정: 입력창의 텍스트를 읽을 수 있는 한 전투 중과 던전에서도 @ 이름 추천이 작동합니다. 제한된 파티원 한 명이 나머지를 가리지 않습니다" },
+		zh = { "修复：只要输入框中的文字可读，战斗和副本中也能使用 @ 名字建议；单个受限的队员不再隐藏其他队员" },
+		tw = { "修復：只要輸入框中的文字可讀，戰鬥和副本中也能使用 @ 名字建議；單一受限的隊員不再隱藏其他隊員" },
+	},
 	{ v = "1.11.4",
 		de = { "Magical Messenger: deutlich performanter – alles wird kurz nach dem Login vorbereitet, der erste Vogel ruckelt nicht mehr, die Chatzeile erscheint immer zuerst, weniger Speicherabfall und ein sparsamerer Funkenschweif" },
 		en = { "Magical Messenger: much more efficient - everything is prepared shortly after login, the first bird no longer stutters, the chat line always appears first, less memory garbage and a lighter spark trail" },

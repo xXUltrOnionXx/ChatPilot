@@ -167,11 +167,16 @@ function ns:RefreshLive(force)
 		local prefix = IsInRaid() and "raid" or "party"
 		for i = 1, n do
 			local unit = prefix .. i
-			if ns.SafeBool(UnitExists(unit)) and not ns.SafeBool(UnitIsUnit(unit, "player")) then
-				local name, realm = UnitName(unit)
-				local _, classFile = UnitClass(unit)
-				AddLive(t, ns.Normalize(name, realm), classFile, "group")
-			end
+			-- one restricted member must not hide the others
+			pcall(function()
+				if ns.SafeBool(UnitExists(unit)) and not ns.SafeBool(UnitIsUnit(unit, "player")) then
+					local name, realm = UnitName(unit)
+					if ns.Usable(name, realm) then
+						local _, classFile = UnitClass(unit)
+						AddLive(t, ns.Normalize(name, realm), ns.Usable(classFile) and classFile or nil, "group")
+					end
+				end
+			end)
 		end
 	end)
 

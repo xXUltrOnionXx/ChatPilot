@@ -368,7 +368,7 @@ local function TargetOf(event, author, channelNumber, baseName, bnID)
 end
 
 local function Locked()
-	return C_ChatInfo and C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown() or false
+	return (C_ChatInfo and C_ChatInfo.InChatMessagingLockdown and ns.SafeBool(C_ChatInfo.InChatMessagingLockdown(), true)) or false
 end
 
 -- hand the text to the game's own input box (slash commands, restricted times)

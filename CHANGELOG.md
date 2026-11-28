@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.5
+- Behoben: Namensvorschläge über @ funktionieren jetzt auch im Kampf und in Dungeons, solange der Text in der Eingabezeile lesbar ist; ein eingeschränktes Gruppenmitglied blendet die übrigen nicht mehr aus
+
 ## 1.11.4
 - Magical Messenger: deutlich performanter – alles wird kurz nach dem Login vorbereitet, der erste Vogel ruckelt nicht mehr, die Chatzeile erscheint immer zuerst, weniger Speicherabfall und ein sparsamerer Funkenschweif
 

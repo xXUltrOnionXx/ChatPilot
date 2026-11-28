@@ -23,8 +23,26 @@ local pendingEnter  -- text parked while Enter picks an entry
 
 -- During Blizzard's chat restrictions (e.g. boss encounters) addons must not
 -- change the input box. Then ChatPilot simply stays out of the way.
-local function Restricted()
-	return C_ChatInfo and C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown() or false
+-- Only what you typed yourself is looked at: when the game restricts chat, the
+-- suggestions still work as long as the text in the input box is readable.
+ns.acStats = ns.acStats or { blocked = 0 }
+local function Restricted(box)
+	local lock = C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
+	if not lock then return false end
+	local ok, v = pcall(lock)
+	if ok and not ns.SafeBool(v, true) then return false end
+	-- restricted (or unknown): stay out of the way only if the box text itself is hidden from us
+	local text = box and box.GetText and box:GetText()
+	if text == nil or ns.IsSecret(text) then ns.acStats.blocked = ns.acStats.blocked + 1 return true end
+	return false
+end
+ns.AcRestricted = Restricted -- for tests
+-- Enter is never taken over while chat is restricted: sending stays exactly the game's own
+function ns.AcLockdown()
+	local lock = C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
+	if not lock then return false end
+	local ok, v = pcall(lock)
+	return not ok or ns.SafeBool(v, true)
 end
 
 -- WoW: Forever names have two parts ("First-Surname"). Show the second part
@@ -295,7 +313,7 @@ end)
 
 function Update(box)
 	if not ns.S then return end
-	if Restricted() then return HidePopup() end
+	if Restricted(box) then return HidePopup() end
 	local mode, startPos, partial, whisper = GetContext(box)
 	if not mode then return HidePopup() end
 
@@ -366,7 +384,7 @@ ns.BuildText = BuildText -- for tests
 
 function Accept(index)
 	local st = state
-	if not st or Restricted() then return HidePopup() end
+	if not st or Restricted(st.box) then return HidePopup() end
 	local item = st.items[index or st.index]
 	if item and (item.who or item.whoBusy or item.whoNone) then
 		if item.who then StartWho(item.who, st.box) end
@@ -449,7 +467,7 @@ function ns.HookEditBox(box)
 
 	box:HookScript("OnArrowPressed", function(self, key)
 		if not Active(self) then return end
-		if Restricted() then return HidePopup() end
+		if Restricted(self) then return HidePopup() end
 		if key == "UP" or key == "DOWN" then
 			local n = #state.items
 			if key == "UP" then
@@ -476,7 +494,7 @@ function ns.HookEditBox(box)
 	-- the box is emptied, so Blizzard's own Enter handler has nothing to send.
 	-- Right after it, the text comes back with the chosen name filled in.
 	box:HookScript("OnKeyDown", function(self, key)
-		if (key == "ENTER" or key == "NUMPADENTER") and Active(self) and not Restricted() then
+		if (key == "ENTER" or key == "NUMPADENTER") and Active(self) and not ns.AcLockdown() then
 			pendingEnter = { box = self, st = state }
 			self:SetText("")
 		end

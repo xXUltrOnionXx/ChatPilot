@@ -22,7 +22,7 @@ local function CanSend()
 	if not On() then return false end
 	if not (C_ChatInfo and C_ChatInfo.SendAddonMessage) then return false end
 	if IsInInstance and ns.SafeBool((IsInInstance()), true) then return false end
-	if C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown() then return false end
+	if C_ChatInfo.InChatMessagingLockdown and ns.SafeBool(C_ChatInfo.InChatMessagingLockdown(), true) then return false end
 	return true
 end
 
