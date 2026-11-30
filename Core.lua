@@ -61,6 +61,10 @@ ns.defaults = {
 	hideRepeats = true,
 	maxRows = 8,
 	keywords = {},
+	keywordSounds = {},     -- [lower-case keyword] = sound key (see ns.KW_SOUNDS)
+	mutedPlayers = {},      -- names whose public chat lines are hidden
+	hideCyrillic = false,
+	hideCJK = false,
 	-- Magical Messenger
 	messenger = true,
 	msgNoCombat = true,
@@ -324,12 +328,47 @@ end
 -- Returns start, end of the first keyword in msg (plain text only), or nil.
 function ns:FindMention(msg)
 	local lower = msg:lower()
-	local bs, be
+	local bs, be, bw
 	for _, w in ipairs(self.words) do
 		local s, e = ns.FindWord(lower, w)
-		if s and (not bs or s < bs) then bs, be = s, e end
+		if s and (not bs or s < bs) then bs, be, bw = s, e, w end
 	end
-	return bs, be
+	return bs, be, bw
+end
+
+-- Muted players: their lines in public channels, say, yell and emote are hidden.
+local mutedSet = {}
+function ns:RebuildMuted()
+	wipe(mutedSet)
+	for _, name in ipairs(self.S.mutedPlayers or {}) do
+		local key = ns.Normalize(name)
+		if key then mutedSet[key] = true end
+	end
+end
+function ns.IsMuted(author)
+	if next(mutedSet) == nil then return false end
+	if type(author) ~= "string" or not ns.Usable(author) then return false end
+	local key = ns.Normalize(author)
+	return key ~= nil and mutedSet[key] == true
+end
+function ns:Mute(name)
+	name = strtrim(name or "")
+	local key = ns.Normalize(name)
+	if name == "" or not key or key == ns.playerKey then return false end
+	local list = self.S.mutedPlayers
+	for _, n in ipairs(list) do if ns.Normalize(n) == key then return false end end
+	list[#list + 1] = (Ambiguate and Ambiguate(name, "none")) or name
+	self:RebuildMuted()
+	return true
+end
+function ns:Unmute(name)
+	local key = ns.Normalize(strtrim(name or ""))
+	if not key then return false end
+	local list = self.S.mutedPlayers
+	for i = #list, 1, -1 do
+		if ns.Normalize(list[i]) == key then table.remove(list, i); self:RebuildMuted(); return true end
+	end
+	return false
 end
 
 -------------------------------------------------------------------------------
@@ -387,6 +426,7 @@ f:SetScript("OnEvent", function(_, event, ...)
 		ns.playerName = UnitName("player")
 		ns.playerKey = ns.Normalize(ns.playerName)
 		ns:RebuildWords()
+		ns:RebuildMuted()
 		ns.ScanChatFrames()
 		for _, ev in ipairs(ns.CHAT_EVENTS) do f:RegisterEvent(ev) end
 		f:RegisterEvent("GROUP_ROSTER_UPDATE")

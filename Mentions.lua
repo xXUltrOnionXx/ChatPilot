@@ -73,7 +73,27 @@ end
 -------------------------------------------------------------------------------
 -- Detection
 -------------------------------------------------------------------------------
-function ns:Alert(event, msg, author, channelName, guid)
+-- Sounds to pick per keyword (right-click a keyword in the settings)
+ns.KW_SOUNDS = { "default", "raid", "ready", "alarm", "bell", "ping", "none" }
+local SK = SOUNDKIT or {}
+local SOUND_IDS = {
+	default = SK.TELL_MESSAGE or 3081,
+	raid = SK.RAID_WARNING or 8959,
+	ready = SK.READY_CHECK or 8960,
+	alarm = SK.ALARM_CLOCK_WARNING_3 or 12867,
+	bell = SK.AUCTION_WINDOW_OPEN or 5274,
+	ping = SK.MAP_PING or 3175,
+}
+function ns.PlayKeywordSound(key)
+	if key == "none" then return end
+	PlaySound(SOUND_IDS[key] or SOUND_IDS.default, "Master")
+end
+function ns:KeywordSoundOf(word)
+	local map = self.S.keywordSounds
+	return word and map and map[word] or "default"
+end
+
+function ns:Alert(event, msg, author, channelName, guid, word)
 	local S = self.S
 	local plain = ns.StripEscapes(msg)
 	local label = ChannelLabel(event, channelName)
@@ -91,7 +111,7 @@ function ns:Alert(event, msg, author, channelName, guid)
 
 	if S.mentionSound and GetTime() - lastSound > 2 then
 		lastSound = GetTime()
-		PlaySound((SOUNDKIT and SOUNDKIT.TELL_MESSAGE) or 3081, "Master")
+		ns.PlayKeywordSound(self:KeywordSoundOf(word))
 	end
 	if S.mentionFlash and FlashClientIcon then FlashClientIcon() end
 	if S.mentionToast then
@@ -110,13 +130,15 @@ ns:OnChat(function(event, msg, author, channelName, guid)
 	if not S.mentions or event == "CHAT_MSG_WHISPER" then return end -- whispers already alert you
 	if not S.mentionPublic and ns.PUBLIC_EVENTS[event] then return end
 	if type(author) ~= "string" or ns.Normalize(author) == ns.playerKey then return end
+	if ns.IsMuted(author) then return end
 	-- only look at plain text, never inside item/quest links
 	local plain = {}
 	for _, part in ipairs(ns.SplitMessage(msg)) do
 		if part[1] then plain[#plain + 1] = part[2] end
 	end
-	if ns:FindMention(table.concat(plain, " ")) then
-		ns:Alert(event, msg, author, channelName, guid)
+	local s, _, word = ns:FindMention(table.concat(plain, " "))
+	if s then
+		ns:Alert(event, msg, author, channelName, guid, word)
 	end
 end)
 

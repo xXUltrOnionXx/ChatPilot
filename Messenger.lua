@@ -481,6 +481,7 @@ function ns.MessengerNotify(event, cat, targets, ...)
 	-- never for something we wrote ourselves; texts under restriction are not looked at
 	local author, guid = select(2, ...), select(12, ...)
 	if not ns.Usable(author, guid) then return end
+	if ns.IsMuted and ns.IsMuted(author) then return end
 	if event:find("_INFORM$") then return end
 	if type(guid) == "string" and guid ~= "" and guid == UnitGUID("player") then return end
 	if type(author) == "string" and author ~= "" and Ambiguate and Ambiguate(author, "none") == UnitName("player") then return end

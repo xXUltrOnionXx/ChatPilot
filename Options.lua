@@ -241,6 +241,7 @@ local function LayoutChips()
 		if not c then
 			c = CreateFrame("Button", nil, area)
 			c:SetHeight(24)
+			c:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 			c.bg = UI.Fill(c, C.accentDim)
 			UI.Border(c, C.accent)
 			c.text = UI.Text(c, "GameFontHighlightSmall")
@@ -250,15 +251,29 @@ local function LayoutChips()
 			c.x:SetText("x")
 			c:SetScript("OnEnter", function(self) self.x:SetTextColor(unpack(C.orange)) end)
 			c:SetScript("OnLeave", function(self) self.x:SetTextColor(unpack(C.muted)) end)
-			c:SetScript("OnClick", function(self)
-				table.remove(ns.S.keywords, self.index)
-				ns:RebuildWords()
+			c:SetScript("OnClick", function(self, btn)
+				local word = ns.S.keywords[self.index]
+				if not word then return end
+				if btn == "RightButton" then
+					-- every right click: the next sound (and a short preview)
+					local key, list = ns:KeywordSoundOf(word:lower()), ns.KW_SOUNDS
+					local at = 1
+					for n, k in ipairs(list) do if k == key then at = n end end
+					key = list[at % #list + 1]
+					ns.S.keywordSounds[word:lower()] = (key ~= "default") and key or nil
+					ns.PlayKeywordSound(key)
+				else
+					table.remove(ns.S.keywords, self.index)
+					ns.S.keywordSounds[word:lower()] = nil
+					ns:RebuildWords()
+				end
 				LayoutChips()
 			end)
 			chipPool[i] = c
 		end
 		c.index = i
-		c.text:SetText(word)
+		local snd = ns:KeywordSoundOf(word:lower())
+		c.text:SetText(snd ~= "default" and (word .. "  |cff8ad9a6" .. (L["KWS_" .. snd] or snd) .. "|r") or word)
 		local w = c.text:GetStringWidth() + 34
 		c:SetWidth(w)
 		if x > 0 and x + w > maxW then x, y = 0, y - 30 end
@@ -296,6 +311,12 @@ local function KeywordCard(flow, parentRow)
 	end
 	input.eb:SetScript("OnEnterPressed", function(self) submit(); self:ClearFocus() end)
 	add:SetScript("OnClick", submit)
+	local hint = UI.Text(b, "GameFontHighlightSmall", C.muted)
+	hint:SetPoint("LEFT", add, "RIGHT", 12, 0)
+	hint:SetPoint("RIGHT", b, "RIGHT", -14, 0)
+	hint:SetJustifyH("LEFT")
+	hint:SetWordWrap(false)
+	hint:SetText(L.KW_SOUND_HINT)
 	card.chips = CreateFrame("Frame", nil, b)
 	card.chips:SetPoint("TOPLEFT", 14, -44)
 	card.chips:SetPoint("RIGHT", b, "RIGHT", -14, 0)
@@ -304,6 +325,81 @@ local function KeywordCard(flow, parentRow)
 	card.empty:SetPoint("TOPLEFT", 0, -3)
 	card.empty:SetText(L.KW_EMPTY)
 	kwCard = card
+	return card
+end
+
+-------------------------------------------------------------------------------
+-- Muted players card (chips)
+-------------------------------------------------------------------------------
+local mutePool, muteCard = {}, nil
+
+local function LayoutMuted()
+	if not muteCard then return end
+	local area = muteCard.chips
+	for _, c in ipairs(mutePool) do c:Hide() end
+	local names = ns.S.mutedPlayers
+	muteCard.empty:SetShown(#names == 0)
+	local x, y, maxW = 0, 0, area:GetWidth()
+	if not maxW or maxW < 50 then maxW = 420 end
+	for i, name in ipairs(names) do
+		local c = mutePool[i]
+		if not c then
+			c = CreateFrame("Button", nil, area)
+			c:SetHeight(24)
+			c.bg = UI.Fill(c, C.accentDim)
+			UI.Border(c, C.accent)
+			c.text = UI.Text(c, "GameFontHighlightSmall")
+			c.text:SetPoint("LEFT", 9, 0)
+			c.x = UI.Text(c, "GameFontHighlightSmall", C.muted)
+			c.x:SetPoint("RIGHT", -8, 0)
+			c.x:SetText("x")
+			c:SetScript("OnEnter", function(self) self.x:SetTextColor(unpack(C.orange)) end)
+			c:SetScript("OnLeave", function(self) self.x:SetTextColor(unpack(C.muted)) end)
+			c:SetScript("OnClick", function(self)
+				ns:Unmute(ns.S.mutedPlayers[self.index] or "")
+				LayoutMuted()
+			end)
+			mutePool[i] = c
+		end
+		c.index = i
+		c.text:SetText(name)
+		local w = c.text:GetStringWidth() + 34
+		c:SetWidth(w)
+		if x > 0 and x + w > maxW then x, y = 0, y - 30 end
+		c:ClearAllPoints()
+		c:SetPoint("TOPLEFT", area, "TOPLEFT", x, y)
+		c:Show()
+		x = x + w + 6
+	end
+	local h = (#names == 0) and 20 or (-y + 24)
+	area:SetHeight(h)
+	SetCardHeight(muteCard, 50 + 44 + h + 14)
+end
+
+local function MuteCard(flow)
+	local card = Card(flow, "card_muted", L.MUTE_TITLE, L.MUTE_DESC)
+	local b = card.body
+	local input = UI.Input(b, 260, L.MUTE_PLACEHOLDER)
+	input:SetPoint("TOPLEFT", 14, -4)
+	local add = UI.Button(b, L.ADD, 110, 28, "accent")
+	add:SetPoint("LEFT", input, "RIGHT", 8, 0)
+	local function submit()
+		for name in (input.eb:GetText() or ""):gmatch("[^,]+") do ns:Mute(name) end
+		input.eb:SetText("")
+		LayoutMuted()
+	end
+	input.eb:SetScript("OnEnterPressed", function(self) submit(); self:ClearFocus() end)
+	add:SetScript("OnClick", submit)
+	card.chips = CreateFrame("Frame", nil, b)
+	card.chips:SetPoint("TOPLEFT", 14, -44)
+	card.chips:SetPoint("RIGHT", b, "RIGHT", -14, 0)
+	card.chips:SetHeight(20)
+	card.empty = UI.Text(card.chips, "GameFontHighlightSmall", C.muted)
+	card.empty:SetPoint("TOPLEFT", 0, -3)
+	card.empty:SetText(L.MUTE_EMPTY)
+	muteCard = card
+	card:HookScript("OnShow", LayoutMuted)
+	LayoutMuted()
 	return card
 end
 
@@ -582,6 +678,9 @@ local function BuildChat(content)
 	local foreign = ToggleRow(flow, "markForeign")
 	ToggleRow(flow, "hideForeign", foreign)
 	ToggleRow(flow, "hideRepeats")
+	ToggleRow(flow, "hideCyrillic")
+	ToggleRow(flow, "hideCJK")
+	MuteCard(flow)
 	ToggleRow(flow, "notes", nil, function(v)
 		if not v and ns.HideNotes then ns:HideNotes() end
 		ns:UpdateChatButtons()
@@ -1383,6 +1482,16 @@ SlashCmdList.CHATPILOT = function(input)
 		ns:CW_New()
 	elseif cmd == "design" or cmd == "theme" then
 		if rest ~= "" and ns.UI.THEMES[rest:lower()] then ns:SetTheme(rest:lower()) else ns:OpenOptions(5) end
+	elseif cmd == "mute" or cmd == "unmute" then
+		if rest == "" then
+			local l = ns.S.mutedPlayers
+			ns.Print(#l > 0 and (L.MUTE_TITLE .. ": " .. table.concat(l, ", ")) or L.MUTE_EMPTY)
+		elseif cmd == "mute" then
+			ns.Print(ns:Mute(rest) and L.MUTE_ADDED:format(rest) or L.MUTE_FAILED:format(rest))
+		else
+			ns.Print(ns:Unmute(rest) and L.MUTE_REMOVED:format(rest) or L.MUTE_FAILED:format(rest))
+		end
+		if LayoutMuted then LayoutMuted() end
 	elseif cmd == "notes" or cmd == "note" then
 		ns:ToggleNotes(); ns:UpdateChatButtons()
 	elseif cmd == "clear" or cmd == "leeren" then

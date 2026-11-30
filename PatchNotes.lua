@@ -3,6 +3,58 @@ local _, ns = ...
 -- All updates in short, in every language of the game client (newest first).
 -- The first entry is what the thank-you window shows after an update.
 ns.PATCHNOTES = {
+	{ v = "1.12.0",
+		de = {
+			"Neu: Spieler stummschalten (Einstellungen > Chat-Hilfen oder /chatpilot mute Name): ihre Zeilen in öffentlichen Kanälen, Sagen, Schreien und Emotes werden ausgeblendet",
+			"Neu: Kyrillische sowie chinesische / japanische / koreanische Schrift in öffentlichen Kanälen ausblenden; Freunde, Gilde und Gruppe bleiben immer sichtbar, die Schrift deiner eigenen Spielsprache wird nie ausgeblendet",
+			"Neu: Jedes Stichwort kann einen eigenen Alarmton haben (Rechtsklick auf das Stichwort in den Einstellungen)",
+		},
+		en = {
+			"New: mute players (Settings > Chat helpers or /chatpilot mute Name): their lines in public channels, say, yell and emote are hidden",
+			"New: hide Cyrillic as well as Chinese / Japanese / Korean text in public channels; friends, guild and group always stay visible, and the script of your own game language is never hidden",
+			"New: every keyword can have its own alert sound (right-click the keyword in the settings)",
+		},
+		fr = {
+			"Nouveau : rendre des joueurs muets (Options > Aides au chat ou /chatpilot mute Nom) : leurs lignes dans les canaux publics, dire, crier et émotes sont masquées",
+			"Nouveau : masquer le cyrillique ainsi que le chinois / japonais / coréen dans les canaux publics ; amis, guilde et groupe restent toujours visibles, et l'écriture de votre propre langue de jeu n'est jamais masquée",
+			"Nouveau : chaque mot-clé peut avoir son propre son d'alerte (clic droit sur le mot-clé dans les options)",
+		},
+		es = {
+			"Nuevo: silenciar jugadores (Opciones > Ayudas del chat o /chatpilot mute Nombre): sus líneas en canales públicos, decir, gritar y emotes se ocultan",
+			"Nuevo: ocultar el cirílico y el chino / japonés / coreano en canales públicos; amigos, hermandad y grupo siempre se ven, y la escritura de tu propio idioma de juego nunca se oculta",
+			"Nuevo: cada palabra clave puede tener su propio sonido de alerta (clic derecho en la palabra clave en las opciones)",
+		},
+		it = {
+			"Novità: silenziare i giocatori (Opzioni > Aiuti chat o /chatpilot mute Nome): le loro righe nei canali pubblici, dire, gridare ed emote sono nascoste",
+			"Novità: nascondere il cirillico e il cinese / giapponese / coreano nei canali pubblici; amici, gilda e gruppo restano sempre visibili e la scrittura della tua lingua di gioco non viene mai nascosta",
+			"Novità: ogni parola chiave può avere un suono di avviso proprio (clic destro sulla parola chiave nelle opzioni)",
+		},
+		pt = {
+			"Novo: silenciar jogadores (Opções > Ajudas do chat ou /chatpilot mute Nome): as linhas deles em canais públicos, dizer, gritar e emotes ficam ocultas",
+			"Novo: ocultar cirílico e chinês / japonês / coreano em canais públicos; amigos, guilda e grupo sempre ficam visíveis, e a escrita do seu próprio idioma de jogo nunca é ocultada",
+			"Novo: cada palavra-chave pode ter seu próprio som de alerta (clique direito na palavra-chave nas opções)",
+		},
+		ru = {
+			"Новое: отключение звука игроков (Настройки > Помощь в чате или /chatpilot mute Имя): их строки в общих каналах, обычном чате, крике и эмоциях скрываются",
+			"Новое: скрытие кириллицы и китайского / японского / корейского текста в общих каналах; друзья, гильдия и группа всегда остаются видимыми, а письменность вашего игрового языка никогда не скрывается",
+			"Новое: у каждого ключевого слова может быть свой звук оповещения (правый клик по слову в настройках)",
+		},
+		ko = {
+			"신규: 플레이어 차단 (설정 > 채팅 도우미 또는 /chatpilot mute 이름): 공개 채널, 일반 대화, 외침, 감정 표현에서 해당 플레이어의 줄이 숨겨집니다",
+			"신규: 공개 채널에서 키릴 문자와 중국어 / 일본어 / 한국어 숨기기. 친구, 길드, 파티는 항상 보이며 자신의 게임 언어 문자는 숨기지 않습니다",
+			"신규: 키워드마다 개별 알림음을 지정할 수 있습니다 (설정에서 키워드를 우클릭)",
+		},
+		zh = {
+			"新增：屏蔽玩家（设置 > 聊天助手 或 /chatpilot mute 名字）：他们在公共频道、说、喊和表情中的消息会被隐藏",
+			"新增：在公共频道中隐藏西里尔文字以及中文 / 日文 / 韩文；好友、公会和队伍始终可见，你自己游戏语言的文字永远不会被隐藏",
+			"新增：每个关键词都可以设置专属提示音（在设置中右键点击关键词）",
+		},
+		tw = {
+			"新增：封鎖玩家（設定 > 聊天助手 或 /chatpilot mute 名字）：他們在公開頻道、說、喊和表情中的訊息會被隱藏",
+			"新增：在公開頻道中隱藏西里爾文字以及中文 / 日文 / 韓文；好友、公會和隊伍始終可見，你自己遊戲語言的文字永遠不會被隱藏",
+			"新增：每個關鍵字都可以設定專屬提示音（在設定中右鍵點擊關鍵字）",
+		},
+	},
 	{ v = "1.11.7",
 		de = { "Neues Design \"Blizzard\" (Einstellungen > Design): der Look des Spiels mit Gold auf Fast-Schwarz, schlichtem dunklem Chat-Hintergrund und dem klassischen einzeiligen Chat; alle Funktionen bleiben erhalten" },
 		en = { "New design \"Blizzard\" (Settings > Design): the game's own look with gold on near-black, a plain dark chat background and the classic one-line chat; all features stay" },

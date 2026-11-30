@@ -242,9 +242,51 @@ local function Markdown(seg)
 	return seg, n > 0
 end
 
+-- Writing systems: Cyrillic and Chinese / Japanese / Korean text in public channels can be
+-- hidden. Read from the UTF-8 bytes; a language you play in is never hidden.
+local SCRIPT_OWN = {
+	ruRU = "cyr", zhCN = "cjk", zhTW = "cjk", koKR = "cjk", jaJP = "cjk",
+}
+function ns.ScriptCount(text)
+	local cyr, cjk, letters = 0, 0, 0
+	for ch in ns.StripEscapes(text):gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+		local b = ch:byte(1)
+		if b < 128 then
+			if (b >= 65 and b <= 90) or (b >= 97 and b <= 122) then letters = letters + 1 end
+		elseif b >= 208 and b <= 211 then
+			cyr = cyr + 1; letters = letters + 1
+		elseif b >= 227 and b <= 237 then
+			cjk = cjk + 1; letters = letters + 1
+		elseif b >= 195 and b <= 207 then
+			letters = letters + 1
+		end
+	end
+	return cyr, cjk, letters
+end
+local function ScriptHidden(msg, S)
+	local own = SCRIPT_OWN[GetLocale and GetLocale() or ""]
+	local cyr, cjk, letters = ns.ScriptCount(msg)
+	if letters == 0 then return false end
+	if S.hideCyrillic and own ~= "cyr" and cyr >= 3 and cyr * 10 >= letters * 4 then return true end
+	if S.hideCJK and own ~= "cjk" and cjk >= 2 and cjk * 10 >= letters * 4 then return true end
+	return false
+end
+
 local function Filter(frame, event, msg, author, language, ...)
 	local S = ns.S
 	if not S or type(msg) ~= "string" or ns.IsSecret(msg) then return false end
+
+	-- muted players and hidden writing systems (public channels only; never friends, guild, group)
+	if ns.PUBLIC_EVENTS[event] then
+		if ns.IsMuted(author) then
+			ns.mutedHidden = (ns.mutedHidden or 0) + 1
+			return true
+		end
+		if (S.hideCyrillic or S.hideCJK) and not Trusted(author) and ScriptHidden(msg, S) then
+			ns.scriptHidden = (ns.scriptHidden or 0) + 1
+			return true
+		end
+	end
 
 	-- streamer mode: whispers show only a notice (hover to peek)
 	if S.stream and S.streamStrangers ~= false and event == "CHAT_MSG_WHISPER" and not Trusted(author) then

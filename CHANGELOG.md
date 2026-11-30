@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.0
+- Neu: Spieler stummschalten (Einstellungen > Chat-Hilfen oder /chatpilot mute Name): ihre Zeilen in öffentlichen Kanälen, Sagen, Schreien und Emotes werden ausgeblendet
+- Neu: Kyrillische sowie chinesische / japanische / koreanische Schrift in öffentlichen Kanälen ausblenden; Freunde, Gilde und Gruppe bleiben immer sichtbar, die Schrift deiner eigenen Spielsprache wird nie ausgeblendet
+- Neu: Jedes Stichwort kann einen eigenen Alarmton haben (Rechtsklick auf das Stichwort in den Einstellungen)
+
 ## 1.11.7
 - Neues Design "Blizzard" (Einstellungen > Design): der Look des Spiels mit Gold auf Fast-Schwarz, schlichtem dunklem Chat-Hintergrund und dem klassischen einzeiligen Chat; alle Funktionen bleiben erhalten
 
