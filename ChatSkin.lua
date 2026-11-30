@@ -290,6 +290,7 @@ function ns:SetTheme(name)
 	self.S.theme = name
 	UI.ApplyTheme(name)
 	if self.UpdateChatButtons then self:UpdateChatButtons() end
+	if self.RefreshMainChat then pcall(self.RefreshMainChat, self) end
 end
 
 ns._skinned = skinned -- for tests

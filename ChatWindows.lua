@@ -1280,7 +1280,7 @@ local function CreateMessageFrame(w)
 	if m.SetSpacing then m:SetSpacing(2) end
 	if m.SetIndentedWordWrap then m:SetIndentedWordWrap(false) end
 	if m.SetHyperlinksEnabled then m:SetHyperlinksEnabled(true) end
-	if ns.DecorateMessages then ns.DecorateMessages(m, function() return ns.S.chatStyle ~= false end) end
+	if ns.DecorateMessages then ns.DecorateMessages(m, function() return ns.ChatStyled() end) end
 	m:HookScript("OnMouseDown", function() if w.group then ns.cwLast = w.group end end)
 	-- lines that arrived while the window was hidden or not sized yet are drawn when it appears
 	local function Redraw(self) if self.RefreshDisplay then pcall(self.RefreshDisplay, self) end end
@@ -1812,7 +1812,7 @@ local function Deliver(event, ...)
 	local placeholder = cid and (UI.Hex(C.muted) .. L.CW_CENSORED .. " |Hcpcensor:" .. cid .. "|h[" .. L.CW_SHOW .. "]|h|r") or nil
 	local mentioned = not cid and not isOwn and not isSystem and ns.FindMention and ns:FindMention(msg)
 	local key = (isSystem and "~system" or tostring(ns.Normalize(author) or author)) .. "|" .. chatType .. "|" .. tostring(channelNumber or "")
-	local styled = ns.S.chatStyle ~= false
+	local styled = ns.ChatStyled()
 
 	for _, w in ipairs(targets) do
 		local args, n = RunFilters(w.msg, event, ...)

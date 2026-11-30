@@ -52,8 +52,30 @@ local THEMES = {
 		glowB     = { 1, 0.78, 0.36, 1 },
 	},
 }
+-- "Blizzard": the game's own look. Gold on near-black, a plain dark chat background and the
+-- classic one-line chat messages. Every feature stays; only the looks change.
+THEMES.blizzard = {
+	classic   = true,
+	bg        = { 0.055, 0.047, 0.035, 0.97 },
+	panel     = { 0.098, 0.082, 0.055, 1 },
+	row       = { 0.130, 0.110, 0.075, 1 },
+	rowHover  = { 0.190, 0.160, 0.100, 1 },
+	border    = { 0.540, 0.420, 0.120, 1 },
+	accent    = { 1, 0.82, 0, 1 },
+	accentHi  = { 1, 0.90, 0.42, 1 },
+	accentDim = { 1, 0.82, 0, 0.16 },
+	text      = { 0.96, 0.93, 0.86, 1 },
+	muted     = { 0.64, 0.58, 0.46, 1 },
+	dark      = { 0.05, 0.04, 0.02, 1 },
+	orange    = { 1, 0.50, 0.10, 1 },
+	btn       = { 0.160, 0.130, 0.070, 0.95 },
+	chatBg    = { 0, 0, 0, 0.5 },
+	popup     = { 0.030, 0.030, 0.030, 0.95 },
+	glowA     = { 1, 0.82, 0, 1 },
+	glowB     = { 1, 0.82, 0, 1 },
+}
 UI.THEMES = THEMES
-UI.THEME_ORDER = { "modern", "forever" }
+UI.THEME_ORDER = { "modern", "forever", "blizzard" }
 
 local C = {}
 for k, v in pairs(THEMES.modern) do C[k] = { unpack(v) } end
@@ -101,8 +123,10 @@ function UI.ApplyTheme(name)
 	local theme = THEMES[name] or THEMES.modern
 	UI.theme = THEMES[name] and name or "modern"
 	for k, v in pairs(theme) do
-		local t = C[k]
-		if t then for i = 1, 4 do t[i] = v[i] end else C[k] = { unpack(v) } end
+		if type(v) == "table" then  -- colours only (flags like "classic" are not)
+			local t = C[k]
+			if t then for i = 1, 4 do t[i] = v[i] end else C[k] = { unpack(v) } end
+		end
 	end
 	for tex, color in pairs(painted) do pcall(tex.SetColorTexture, tex, unpack(color)) end
 	for fs, color in pairs(inked) do pcall(fs.SetTextColor, fs, unpack(color)) end

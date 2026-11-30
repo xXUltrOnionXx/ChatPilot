@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.7
+- Neues Design "Blizzard" (Einstellungen > Design): der Look des Spiels mit Gold auf Fast-Schwarz, schlichtem dunklem Chat-Hintergrund und dem klassischen einzeiligen Chat; alle Funktionen bleiben erhalten
+
 ## 1.11.6
 - Magical Messenger: Die Vögel fliegen jetzt auch zu geschlossenen oder versteckten Custom-Fenstern an deren Platz, und beim Ankommen leuchtet das ganze Chatfenster (bei angedocktem Chat der ganze Chat samt Tab) kurz in der Farbe des Vogels auf
 

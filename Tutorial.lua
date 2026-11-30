@@ -162,7 +162,7 @@ PICTURES = {
 			local th = UI.THEMES[name]
 			local f = CreateFrame("Frame", nil, p)
 			f:SetSize(40, 56)
-			f:SetPoint("CENTER", (i - 1.5) * 48, 0)
+			f:SetPoint("CENTER", (i - (#UI.THEME_ORDER + 1) / 2) * 48, 0)
 			local bg = f:CreateTexture(nil, "BACKGROUND")
 			bg:SetAllPoints()
 			bg:SetColorTexture(unpack(th.bg))

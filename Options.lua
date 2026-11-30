@@ -603,7 +603,7 @@ end
 
 local function ThemeTile(parent, name, onPick)
 	local t = CreateFrame("Button", nil, parent)
-	t:SetSize(236, 104)
+	t:SetSize(226, 104)
 	local th = UI.THEMES[name]
 	local bg = t:CreateTexture(nil, "BACKGROUND")
 	bg:SetAllPoints()
@@ -677,7 +677,7 @@ local function BuildDesign(content)
 	end
 	for i, name in ipairs(UI.THEME_ORDER) do
 		local tile = ThemeTile(box, name, Pick)
-		tile:SetPoint("TOPLEFT", 14 + (i - 1) * 248, -36)
+		tile:SetPoint("TOPLEFT", 14 + (i - 1) * 238, -36)
 		tiles[name] = tile
 	end
 	local hint = UI.Text(box, "GameFontHighlightSmall", C.muted)

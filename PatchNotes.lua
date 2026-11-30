@@ -3,6 +3,18 @@ local _, ns = ...
 -- All updates in short, in every language of the game client (newest first).
 -- The first entry is what the thank-you window shows after an update.
 ns.PATCHNOTES = {
+	{ v = "1.11.7",
+		de = { "Neues Design \"Blizzard\" (Einstellungen > Design): der Look des Spiels mit Gold auf Fast-Schwarz, schlichtem dunklem Chat-Hintergrund und dem klassischen einzeiligen Chat; alle Funktionen bleiben erhalten" },
+		en = { "New design \"Blizzard\" (Settings > Design): the game's own look with gold on near-black, a plain dark chat background and the classic one-line chat; all features stay" },
+		fr = { "Nouveau design \"Blizzard\" (Options > Design) : l'apparence du jeu, or sur presque noir, fond de chat sombre et uni et chat classique sur une ligne ; toutes les fonctions restent" },
+		es = { "Nuevo diseño \"Blizzard\" (Opciones > Diseño): el aspecto del juego, oro sobre casi negro, fondo de chat oscuro liso y el chat clásico de una línea; se mantienen todas las funciones" },
+		it = { "Nuovo design \"Blizzard\" (Opzioni > Design): l'aspetto del gioco, oro su quasi nero, sfondo chat scuro semplice e chat classica a una riga; tutte le funzioni restano" },
+		pt = { "Novo design \"Blizzard\" (Opções > Design): o visual do jogo, dourado sobre quase preto, fundo de chat escuro simples e o chat clássico de uma linha; todas as funções continuam" },
+		ru = { "Новый дизайн \"Blizzard\" (Настройки > Дизайн): внешний вид самой игры - золото на почти чёрном, простой тёмный фон чата и классический однострочный чат; все функции сохраняются" },
+		ko = { "새 디자인 \"Blizzard\" (설정 > 디자인): 거의 검은색 위의 금색, 단순한 어두운 채팅 배경, 클래식한 한 줄 채팅을 갖춘 게임 본연의 모습. 모든 기능은 그대로입니다" },
+		zh = { "新增外观“Blizzard”（设置 > 外观）：游戏原本的样子，近黑底色配金色、简洁的深色聊天背景和经典的单行聊天；所有功能均保留" },
+		tw = { "新增外觀「Blizzard」（設定 > 外觀）：遊戲原本的樣子，近黑底色配金色、簡潔的深色聊天背景與經典的單行聊天；所有功能均保留" },
+	},
 	{ v = "1.11.6",
 		de = { "Magical Messenger: Die Vögel fliegen jetzt auch zu geschlossenen oder versteckten Custom-Fenstern an deren Platz, und beim Ankommen leuchtet das ganze Chatfenster (bei angedocktem Chat der ganze Chat samt Tab) kurz in der Farbe des Vogels auf" },
 		en = { "Magical Messenger: birds now also fly to closed or hidden custom windows at their place, and when a bird arrives the whole chat window (with a docked chat: the whole chat and its tab) briefly lights up in the bird's colour" },

@@ -18,7 +18,7 @@ end
 
 -- ... and the two-line message blocks on top of that
 function ns.MainLookActive()
-	return ns.MainChatModern() and ns.S.chatStyle ~= false
+	return ns.MainChatModern() and ns.ChatStyled()
 end
 
 -- Chat filters run right before the game writes a line into a chat window. We only

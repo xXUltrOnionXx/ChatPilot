@@ -136,6 +136,15 @@ end
 
 -- A yes/no value from the game that may be restricted ("secret") at the moment: a secret
 -- value cannot be tested, so the caller says what to assume then.
+-- The two-line message blocks of the chat window. The "Blizzard" design always writes the
+-- classic one-line messages, whatever the switch says.
+function ns.ChatStyled()
+	if ns.S and ns.S.chatStyle == false then return false end
+	local UI = ns.UI
+	local th = UI and UI.THEMES and UI.THEMES[UI.theme]
+	return not (th and th.classic)
+end
+
 function ns.SafeBool(v, whenSecret)
 	if issecret(v) then return whenSecret and true or false end
 	return v and true or false
