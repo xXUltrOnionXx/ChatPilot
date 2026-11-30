@@ -127,7 +127,7 @@ local function MakeExpandable(f, anchorTo, xOff)
 	f.countText = UI.Text(f, "GameFontHighlightSmall", C.muted)
 	f.countText:SetPoint("RIGHT", f.chevron, "LEFT", -2, 0)
 	f.countText:SetText("1")
-	if f.desc then f.desc:SetPoint("RIGHT", f, "RIGHT", -130, 0) end
+	f.descMargin = 130 -- room for the arrow and the counter; the description wraps inside
 	f.chevron:SetExpanded(IsExpanded(f))
 end
 
@@ -194,7 +194,7 @@ local function ToggleRow(flow, key, parentRow, onChange)
 	rows[#rows + 1] = r
 	local indent = parentRow and 24 or 0
 	FlowAdd(flow, r, parentRow, { height = function()
-		local w = flow.child:GetWidth() - 48 - indent - 14 - 70
+		local w = flow.child:GetWidth() - 48 - indent - 14 - (rawget(r, "descMargin") or 70)
 		return math.max(52, 10 + 14 + 5 + WrapHeight(r.desc, w) + 10)
 	end })
 	if parentRow then MakeExpandable(parentRow, parentRow.toggle, -14) end
@@ -229,7 +229,7 @@ local function Card(flow, id, title, desc, parentRow)
 	card.body:SetPoint("BOTTOMRIGHT")
 	FlowAdd(flow, card, parentRow, { height = function()
 		local open = IsExpanded(card)
-		local w = flow.child:GetWidth() - 48 - (parentRow and 24 or 0) - 14 - 60
+		local w = flow.child:GetWidth() - 48 - (parentRow and 24 or 0) - 14 - (rawget(card, "descMargin") or 60)
 		local headH = math.max(50, 12 + 14 + 5 + WrapHeight(card.desc, w) + 10)
 		header:SetHeight(headH)
 		card.body:SetPoint("TOPLEFT", 0, -headH)

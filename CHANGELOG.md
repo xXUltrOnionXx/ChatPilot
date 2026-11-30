@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12.7
+- Optionen: auch bei aufklappbaren Einträgen (z. B. auf den Seiten Schreiben und Magical Messenger) werden die Beschreibungen jetzt vollständig umbrochen statt mit "..." abgeschnitten
+
 ## 1.12.6
 - Optionen: Beschreibungen unter den Schaltern werden nicht mehr mit "..." mitten im Satz abgeschnitten, sondern umbrechen in eine zweite Zeile, und die Zeilen passen ihre Höhe an
 

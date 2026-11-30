@@ -3,6 +3,18 @@ local _, ns = ...
 -- All updates in short, in every language of the game client (newest first).
 -- The first entry is what the thank-you window shows after an update.
 ns.PATCHNOTES = {
+	{ v = "1.12.7",
+		de = { "Optionen: auch bei aufklappbaren Einträgen (z. B. auf den Seiten Schreiben und Magical Messenger) werden die Beschreibungen jetzt vollständig umbrochen statt mit \"...\" abgeschnitten" },
+		en = { "Options: descriptions of expandable entries (e.g. on the Writing and Magical Messenger pages) now wrap completely instead of being cut off with \"...\"" },
+		fr = { "Options : les descriptions des entrées dépliables (p. ex. sur les pages Écriture et Magical Messenger) passent maintenant entièrement à la ligne au lieu d'être coupées par \"...\"" },
+		es = { "Opciones: las descripciones de las entradas desplegables (p. ej. en las páginas Escribir y Magical Messenger) ahora se ajustan por completo en lugar de cortarse con \"...\"" },
+		it = { "Opzioni: le descrizioni delle voci espandibili (ad es. nelle pagine Scrittura e Magical Messenger) vanno ora a capo completamente invece di essere tagliate con \"...\"" },
+		pt = { "Opções: as descrições das entradas expansíveis (p. ex. nas páginas Escrever e Magical Messenger) agora quebram por completo em vez de serem cortadas com \"...\"" },
+		ru = { "Настройки: описания раскрывающихся пунктов (например, на страницах «Письмо» и Magical Messenger) теперь полностью переносятся, а не обрываются многоточием" },
+		ko = { "설정: 펼칠 수 있는 항목(예: 쓰기, Magical Messenger 페이지)의 설명이 \"...\"로 잘리지 않고 끝까지 줄바꿈되어 표시됩니다" },
+		zh = { "设置：可展开条目（如“书写”和 Magical Messenger 页面）的说明现在会完整换行，不再以“...”截断" },
+		tw = { "設定：可展開項目（如「書寫」與 Magical Messenger 頁面）的說明現在會完整換行，不再以「...」截斷" },
+	},
 	{ v = "1.12.6",
 		de = { "Optionen: Beschreibungen unter den Schaltern werden nicht mehr mit \"...\" mitten im Satz abgeschnitten, sondern umbrechen in eine zweite Zeile, und die Zeilen passen ihre Höhe an" },
 		en = { "Options: descriptions under the switches are no longer cut off with \"...\" mid-sentence; they wrap onto a second line and the rows adjust their height" },
