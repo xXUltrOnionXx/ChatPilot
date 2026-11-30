@@ -1490,7 +1490,10 @@ end
 function ns.UpdateDebugBadge()
 	local b = win and win.dbg
 	if not b then return end
-	local n = ns.ErrorLog and #ns.ErrorLog() or 0
+	local n = 0
+	for _, e in ipairs(ns.ErrorLog and ns.ErrorLog() or {}) do
+		if e.ver == ns.version then n = n + 1 end
+	end
 	b.dot:SetShown(n > 0)
 	b.n = n
 end

@@ -3,6 +3,18 @@ local _, ns = ...
 -- All updates in short, in every language of the game client (newest first).
 -- The first entry is what the thank-you window shows after an update.
 ns.PATCHNOTES = {
+	{ v = "1.12.8",
+		de = { "Das rote Fehler-Zeichen am Debug-Knopf zeigt nur noch Probleme der aktuellen Version. Alte, längst behobene Einträge aus früheren Versionen lassen es nicht mehr leuchten" },
+		en = { "The red problem marker on the debug button now only shows problems from the current version. Old entries from earlier versions, long fixed, no longer light it up" },
+		fr = { "Le point rouge du bouton de débogage n'indique plus que les problèmes de la version actuelle. Les anciennes entrées de versions précédentes, déjà corrigées, ne l'allument plus" },
+		es = { "El punto rojo del botón de depuración ahora solo muestra problemas de la versión actual. Las entradas antiguas de versiones anteriores, ya corregidas, ya no lo encienden" },
+		it = { "Il punto rosso sul pulsante di debug mostra ora solo i problemi della versione attuale. Le vecchie voci di versioni precedenti, già risolte, non lo accendono più" },
+		pt = { "O ponto vermelho do botão de depuração agora mostra apenas problemas da versão atual. Entradas antigas de versões anteriores, já corrigidas, não o acendem mais" },
+		ru = { "Красная точка на кнопке отладки теперь показывает только проблемы текущей версии. Старые, давно исправленные записи прошлых версий её больше не зажигают" },
+		ko = { "디버그 버튼의 빨간 점은 이제 현재 버전의 문제만 표시합니다. 이미 수정된 이전 버전의 오래된 항목은 더 이상 점을 켜지 않습니다" },
+		zh = { "调试按钮上的红点现在只显示当前版本的问题，早已修复的旧版本记录不再使其亮起" },
+		tw = { "除錯按鈕上的紅點現在只顯示目前版本的問題，早已修復的舊版本紀錄不再使其亮起" },
+	},
 	{ v = "1.12.7",
 		de = { "Optionen: auch bei aufklappbaren Einträgen (z. B. auf den Seiten Schreiben und Magical Messenger) werden die Beschreibungen jetzt vollständig umbrochen statt mit \"...\" abgeschnitten" },
 		en = { "Options: descriptions of expandable entries (e.g. on the Writing and Magical Messenger pages) now wrap completely instead of being cut off with \"...\"" },

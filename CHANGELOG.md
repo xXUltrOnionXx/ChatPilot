@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12.8
+- Das rote Fehler-Zeichen am Debug-Knopf zeigt nur noch Probleme der aktuellen Version. Alte, längst behobene Einträge aus früheren Versionen lassen es nicht mehr leuchten
+
 ## 1.12.7
 - Optionen: auch bei aufklappbaren Einträgen (z. B. auf den Seiten Schreiben und Magical Messenger) werden die Beschreibungen jetzt vollständig umbrochen statt mit "..." abgeschnitten
 
