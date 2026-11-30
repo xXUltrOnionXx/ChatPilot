@@ -774,11 +774,22 @@ local function BuildDesign(content)
 		for n, tile in pairs(tiles) do tile:SetPicked(n == name) end
 		RefreshRows()
 	end
-	for i, name in ipairs(UI.THEME_ORDER) do
-		local tile = ThemeTile(box, name, Pick)
-		tile:SetPoint("TOPLEFT", 14 + (i - 1) * 238, -36)
-		tiles[name] = tile
+	for _, name in ipairs(UI.THEME_ORDER) do tiles[name] = ThemeTile(box, name, Pick) end
+	-- the tiles share the width of the box, however wide the window is
+	local function LayTiles()
+		local n, gap = #UI.THEME_ORDER, 10
+		local w = (box:GetWidth() or 0) - 28
+		if w < 150 * n then w = 620 end  -- not laid out yet
+		local tw = math.floor((w - gap * (n - 1)) / n)
+		for i, name in ipairs(UI.THEME_ORDER) do
+			local tile = tiles[name]
+			tile:SetWidth(tw)
+			tile:ClearAllPoints()
+			tile:SetPoint("TOPLEFT", box, "TOPLEFT", 14 + (i - 1) * (tw + gap), -36)
+		end
 	end
+	box:SetScript("OnSizeChanged", LayTiles)
+	LayTiles()
 	local hint = UI.Text(box, "GameFontHighlightSmall", C.muted)
 	hint:SetPoint("TOPLEFT", 14, -150)
 	hint:SetPoint("RIGHT", box, "RIGHT", -150, 0)
@@ -788,7 +799,7 @@ local function BuildDesign(content)
 	reload:SetScript("OnClick", function()
 		if C_UI and C_UI.Reload then C_UI.Reload() elseif ReloadUI then ReloadUI() end
 	end)
-	box:SetScript("OnShow", function() for n, tile in pairs(tiles) do tile:SetPicked(n == (ns.S.theme or "modern")) end end)
+	box:SetScript("OnShow", function() LayTiles() for n, tile in pairs(tiles) do tile:SetPicked(n == (ns.S.theme or "modern")) end end)
 	FlowAdd(flow, box)
 
 	ToggleRow(flow, "notifyGlow", nil, function() ns:UpdateChatButtons() end)

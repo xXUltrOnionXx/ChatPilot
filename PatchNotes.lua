@@ -3,6 +3,18 @@ local _, ns = ...
 -- All updates in short, in every language of the game client (newest first).
 -- The first entry is what the thank-you window shows after an update.
 ns.PATCHNOTES = {
+	{ v = "1.12.1",
+		de = { "Behoben: Im Design-Menü ragte die dritte Design-Kachel (Blizzard) rechts aus dem Fenster; die Kacheln passen sich jetzt der Fensterbreite an" },
+		en = { "Fixed: in the design menu the third design tile (Blizzard) stuck out of the window on the right; the tiles now fit the window width" },
+		fr = { "Corrigé : dans le menu Design, la troisième vignette (Blizzard) dépassait de la fenêtre à droite ; les vignettes s'adaptent maintenant à la largeur de la fenêtre" },
+		es = { "Corregido: en el menú de diseño, la tercera tarjeta (Blizzard) sobresalía de la ventana por la derecha; las tarjetas ahora se ajustan al ancho de la ventana" },
+		it = { "Corretto: nel menu del design la terza scheda (Blizzard) usciva dalla finestra a destra; le schede ora si adattano alla larghezza della finestra" },
+		pt = { "Corrigido: no menu de design, o terceiro cartão (Blizzard) saía da janela pela direita; os cartões agora se ajustam à largura da janela" },
+		ru = { "Исправлено: в меню дизайна третья плитка (Blizzard) выступала за правый край окна; теперь плитки подстраиваются под ширину окна" },
+		ko = { "수정: 디자인 메뉴에서 세 번째 타일(Blizzard)이 창 오른쪽 밖으로 튀어나오던 문제. 이제 타일이 창 너비에 맞춰집니다" },
+		zh = { "修复：设计菜单中第三个外观卡片（Blizzard）超出窗口右侧；现在卡片会自适应窗口宽度" },
+		tw = { "修復：外觀選單中第三個外觀卡片（Blizzard）超出視窗右側；現在卡片會自動配合視窗寬度" },
+	},
 	{ v = "1.12.0",
 		de = {
 			"Neu: Spieler stummschalten (Einstellungen > Chat-Hilfen oder /chatpilot mute Name): ihre Zeilen in öffentlichen Kanälen, Sagen, Schreien und Emotes werden ausgeblendet",

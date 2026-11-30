@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12.1
+- Behoben: Im Design-Menü ragte die dritte Design-Kachel (Blizzard) rechts aus dem Fenster; die Kacheln passen sich jetzt der Fensterbreite an
+
 ## 1.12.0
 - Neu: Spieler stummschalten (Einstellungen > Chat-Hilfen oder /chatpilot mute Name): ihre Zeilen in öffentlichen Kanälen, Sagen, Schreien und Emotes werden ausgeblendet
 - Neu: Kyrillische sowie chinesische / japanische / koreanische Schrift in öffentlichen Kanälen ausblenden; Freunde, Gilde und Gruppe bleiben immer sichtbar, die Schrift deiner eigenen Spielsprache wird nie ausgeblendet
