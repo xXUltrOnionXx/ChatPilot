@@ -199,39 +199,61 @@ function UI.Badge(parent, size)
 	return b
 end
 
--- Little bug drawn from coloured rectangles (no game icon needed): body, head, legs, feelers.
--- Returns a frame; call :SetInk(color) to tint it, red = true shows it in the warning colour.
+-- Little bug (pixel-art beetle) drawn from coloured squares, no game icon needed.
+-- :SetState("ok") glows green, :SetState("bad") blinks red, :SetState(nil) = design colour.
+local BUG = {
+	"..#.....#..",
+	"...#...#...",
+	"....###....",
+	"..#######..",
+	".####.####.",
+	"#####.#####",
+	".##.#.#.##.",
+	"#####.#####",
+	".####.####.",
+	"..###.###..",
+	"...##.##...",
+}
 function UI.BugIcon(parent, size)
 	local f = CreateFrame("Frame", nil, parent)
 	f:SetSize(size, size)
-	local k = size / 22
-	local parts = {}
-	local function Part(w, h, x, y, rot, color, layer)
-		local t = f:CreateTexture(nil, layer or "ARTWORK")
-		t:SetSize(math.max(1, w * k), math.max(1, h * k))
-		t:SetPoint("CENTER", f, "CENTER", x * k, y * k)
-		if rot then t:SetRotation(math.rad(rot)) end
-		UI.Paint(t, color)
-		parts[#parts + 1] = t
-		return t
+	local k = size / 11
+	local px = {}
+	for y, row in ipairs(BUG) do
+		local x = 1
+		while x <= #row do
+			if row:sub(x, x) == "#" then
+				local x2 = x
+				while x2 < #row and row:sub(x2 + 1, x2 + 1) == "#" do x2 = x2 + 1 end
+				local t = f:CreateTexture(nil, "ARTWORK")
+				t:SetSize((x2 - x + 1) * k, k)
+				t:SetPoint("TOPLEFT", f, "TOPLEFT", (x - 1) * k, -(y - 1) * k)
+				UI.Paint(t, C.text)
+				px[#px + 1] = t
+				x = x2 + 1
+			else
+				x = x + 1
+			end
+		end
 	end
-	local ink = C.text
-	-- legs: three per side
-	for i, y in ipairs({ 4, -1, -6 }) do
-		local lean = ({ 28, 0, -28 })[i]
-		Part(7, 1.6, -7, y, lean, ink)
-		Part(7, 1.6, 7, y, -lean, ink)
+	local tick = 0
+	function f:SetState(state)
+		self.state = state
+		for _, t in ipairs(px) do
+			if state == "ok" then t:SetColorTexture(0.35, 0.9, 0.45, 1)
+			elseif state == "bad" then t:SetColorTexture(1, 0.3, 0.3, 1)
+			else UI.Paint(t, C.text) end
+		end
+		if state == "bad" then
+			self:SetScript("OnUpdate", function(frame, dt)
+				tick = tick + dt
+				frame:SetAlpha(0.3 + 0.7 * (0.5 + 0.5 * math.sin(tick * 7)))
+			end)
+		else
+			self:SetScript("OnUpdate", nil)
+			self:SetAlpha(state == "ok" and 1 or 0.85)
+		end
 	end
-	-- feelers
-	Part(1.6, 6, -2.6, 10, 25, ink)
-	Part(1.6, 6, 2.6, 10, -25, ink)
-	-- head, body, wing line, shine
-	Part(6, 4, 0, 7, nil, ink)
-	Part(10, 14, 0, -1, nil, ink)
-	f.seam = Part(1.4, 12, 0, -1, nil, C.panel, "OVERLAY")
-	f.spot1 = Part(2.2, 2.2, -2.6, 1, nil, C.panel, "OVERLAY")
-	f.spot2 = Part(2.2, 2.2, 2.6, -4, nil, C.panel, "OVERLAY")
-	function f:SetAlphaAll(a) for _, t in ipairs(parts) do t:SetAlpha(a) end end
 	return f
 end
 

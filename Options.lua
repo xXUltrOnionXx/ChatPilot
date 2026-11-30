@@ -1230,9 +1230,8 @@ local function Build()
 	dbg:SetPoint("RIGHT", win.close, "LEFT", -4, 0)
 	local dhl = UI.Fill(dbg, C.rowHover)
 	dhl:Hide()
-	dbg.icon = UI.BugIcon(dbg, 20)
+	dbg.icon = UI.BugIcon(dbg, 22)
 	dbg.icon:SetPoint("CENTER")
-	dbg.icon:SetAlpha(0.85)
 	dbg.dot = dbg:CreateTexture(nil, "OVERLAY")
 	dbg.dot:SetSize(7, 7)
 	dbg.dot:SetPoint("TOPRIGHT", -3, -3)
@@ -1485,15 +1484,29 @@ end
 
 -- red dot on the debug button while there are saved problems
 function ns.UpdateDebugBadge()
-	local b = win and win.dbg
-	if not b then return end
 	local n = 0
 	for _, e in ipairs(ns.ErrorLog and ns.ErrorLog() or {}) do
 		if e.ver == ns.version then n = n + 1 end
 	end
-	b.dot:SetShown(n > 0)
-	b.n = n
+	local state = n > 0 and "bad" or "ok"   -- green: no problems, red and blinking: problems caught
+	local b = win and win.dbg
+	if b then
+		b.dot:Hide()
+		b.n = n
+		b.icon:SetState(state)
+	end
+	if ns._cw and ns._cw.groups then
+		for _, g in ipairs(ns._cw.groups) do
+			local gi = g.dbg and rawget(g.dbg, "icon")
+			if type(gi) == "table" and gi.SetState then gi:SetState(state) end
+		end
+	end
 end
+
+-- windows are created before the first problem can be known: colour their bug once at login
+local badgeFrame = CreateFrame("Frame")
+badgeFrame:RegisterEvent("PLAYER_LOGIN")
+badgeFrame:SetScript("OnEvent", function() C_Timer.After(3, function() pcall(ns.UpdateDebugBadge) end) end)
 
 -------------------------------------------------------------------------------
 -- Slash commands
