@@ -199,6 +199,42 @@ function UI.Badge(parent, size)
 	return b
 end
 
+-- Little bug drawn from coloured rectangles (no game icon needed): body, head, legs, feelers.
+-- Returns a frame; call :SetInk(color) to tint it, red = true shows it in the warning colour.
+function UI.BugIcon(parent, size)
+	local f = CreateFrame("Frame", nil, parent)
+	f:SetSize(size, size)
+	local k = size / 22
+	local parts = {}
+	local function Part(w, h, x, y, rot, color, layer)
+		local t = f:CreateTexture(nil, layer or "ARTWORK")
+		t:SetSize(math.max(1, w * k), math.max(1, h * k))
+		t:SetPoint("CENTER", f, "CENTER", x * k, y * k)
+		if rot then t:SetRotation(math.rad(rot)) end
+		UI.Paint(t, color)
+		parts[#parts + 1] = t
+		return t
+	end
+	local ink = C.text
+	-- legs: three per side
+	for i, y in ipairs({ 4, -1, -6 }) do
+		local lean = ({ 28, 0, -28 })[i]
+		Part(7, 1.6, -7, y, lean, ink)
+		Part(7, 1.6, 7, y, -lean, ink)
+	end
+	-- feelers
+	Part(1.6, 6, -2.6, 10, 25, ink)
+	Part(1.6, 6, 2.6, 10, -25, ink)
+	-- head, body, wing line, shine
+	Part(6, 4, 0, 7, nil, ink)
+	Part(10, 14, 0, -1, nil, ink)
+	f.seam = Part(1.4, 12, 0, -1, nil, C.panel, "OVERLAY")
+	f.spot1 = Part(2.2, 2.2, -2.6, 1, nil, C.panel, "OVERLAY")
+	f.spot2 = Part(2.2, 2.2, 2.6, -4, nil, C.panel, "OVERLAY")
+	function f:SetAlphaAll(a) for _, t in ipairs(parts) do t:SetAlpha(a) end end
+	return f
+end
+
 function UI.CloseButton(parent, onClick)
 	local b = CreateFrame("Button", nil, parent)
 	b:SetSize(28, 28)

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12.9
+- Der Debug-Knopf in den Optionen und in den Chat-Fenstern hat jetzt ein eigenes, selbst gezeichnetes Käfer-Symbol, das zum Design passt (vorher fehlte das Bild)
+
 ## 1.12.8
 - Das rote Fehler-Zeichen am Debug-Knopf zeigt nur noch Probleme der aktuellen Version. Alte, längst behobene Einträge aus früheren Versionen lassen es nicht mehr leuchten
 

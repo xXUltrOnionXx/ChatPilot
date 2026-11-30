@@ -3,6 +3,18 @@ local _, ns = ...
 -- All updates in short, in every language of the game client (newest first).
 -- The first entry is what the thank-you window shows after an update.
 ns.PATCHNOTES = {
+	{ v = "1.12.9",
+		de = { "Der Debug-Knopf in den Optionen und in den Chat-Fenstern hat jetzt ein eigenes, selbst gezeichnetes Käfer-Symbol, das zum Design passt (vorher fehlte das Bild)" },
+		en = { "The debug button in the options and in the chat windows now has its own hand-drawn bug icon that follows the design (the picture was missing before)" },
+		fr = { "Le bouton de débogage des options et des fenêtres de chat a maintenant sa propre icône d'insecte dessinée, qui suit le design (l'image manquait auparavant)" },
+		es = { "El botón de depuración de las opciones y de las ventanas de chat ahora tiene su propio icono de bicho dibujado, que sigue el diseño (antes faltaba la imagen)" },
+		it = { "Il pulsante di debug nelle opzioni e nelle finestre di chat ha ora una propria icona a forma di insetto disegnata, che segue il design (prima l'immagine mancava)" },
+		pt = { "O botão de depuração nas opções e nas janelas de chat agora tem o seu próprio ícone de inseto desenhado, que segue o design (antes a imagem faltava)" },
+		ru = { "У кнопки отладки в настройках и в окнах чата теперь собственная нарисованная иконка жука, которая следует выбранному дизайну (раньше картинки не было)" },
+		ko = { "설정과 채팅 창의 디버그 버튼에 디자인을 따르는 직접 그린 벌레 아이콘이 추가되었습니다 (이전에는 그림이 없었습니다)" },
+		zh = { "选项和聊天窗口中的调试按钮现在有了自绘的虫子图标，并会跟随外观（此前图标缺失）" },
+		tw = { "選項與聊天視窗中的除錯按鈕現在有了自繪的蟲子圖示，並會跟隨外觀（先前圖示缺失）" },
+	},
 	{ v = "1.12.8",
 		de = { "Das rote Fehler-Zeichen am Debug-Knopf zeigt nur noch Probleme der aktuellen Version. Alte, längst behobene Einträge aus früheren Versionen lassen es nicht mehr leuchten" },
 		en = { "The red problem marker on the debug button now only shows problems from the current version. Old entries from earlier versions, long fixed, no longer light it up" },
