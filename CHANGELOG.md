@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12.3
+- Behoben: Im Design-Menü wurden die Beschreibungen der Design-Kacheln unten abgeschnitten und der Hinweistext überlappte sie; die Kacheln sind jetzt hoch genug
+
 ## 1.12.2
 - Design "Blizzard" originalgetreuer: neutrale dunkle Grautöne mit Bronze-Rahmen und Gold wie in den Fenstern des Spiels, weißer Text, durchsichtig-schwarzer Chat ohne Rahmen und Textschatten wie im Original-Chat
 

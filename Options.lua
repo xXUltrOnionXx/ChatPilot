@@ -702,7 +702,7 @@ end
 
 local function ThemeTile(parent, name, onPick)
 	local t = CreateFrame("Button", nil, parent)
-	t:SetSize(226, 104)
+	t:SetSize(226, 140)
 	local th = UI.THEMES[name]
 	local bg = t:CreateTexture(nil, "BACKGROUND")
 	bg:SetAllPoints()
@@ -763,7 +763,7 @@ local function BuildDesign(content)
 
 	-- design choice
 	local box = CreateFrame("Frame", nil, c)
-	box:SetHeight(196)
+	box:SetHeight(232)
 	UI.Fill(box, C.row)
 	local title = UI.Text(box, "GameFontHighlight")
 	title:SetPoint("TOPLEFT", 14, -12)
@@ -791,11 +791,11 @@ local function BuildDesign(content)
 	box:SetScript("OnSizeChanged", LayTiles)
 	LayTiles()
 	local hint = UI.Text(box, "GameFontHighlightSmall", C.muted)
-	hint:SetPoint("TOPLEFT", 14, -150)
+	hint:SetPoint("TOPLEFT", 14, -188)
 	hint:SetPoint("RIGHT", box, "RIGHT", -150, 0)
 	hint:SetText(L.DESIGN_RELOAD_HINT)
 	local reload = UI.Button(box, L.DESIGN_RELOAD, 120, 26)
-	reload:SetPoint("TOPRIGHT", -14, -146)
+	reload:SetPoint("TOPRIGHT", -14, -184)
 	reload:SetScript("OnClick", function()
 		if C_UI and C_UI.Reload then C_UI.Reload() elseif ReloadUI then ReloadUI() end
 	end)

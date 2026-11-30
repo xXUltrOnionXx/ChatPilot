@@ -3,6 +3,18 @@ local _, ns = ...
 -- All updates in short, in every language of the game client (newest first).
 -- The first entry is what the thank-you window shows after an update.
 ns.PATCHNOTES = {
+	{ v = "1.12.3",
+		de = { "Behoben: Im Design-Menü wurden die Beschreibungen der Design-Kacheln unten abgeschnitten und der Hinweistext überlappte sie; die Kacheln sind jetzt hoch genug" },
+		en = { "Fixed: in the design menu the descriptions of the design tiles were cut off at the bottom and the hint text overlapped them; the tiles are now tall enough" },
+		fr = { "Corrigé : dans le menu Design, les descriptions des vignettes étaient coupées en bas et le texte d'aide les chevauchait ; les vignettes sont maintenant assez hautes" },
+		es = { "Corregido: en el menú de diseño, las descripciones de las tarjetas quedaban cortadas abajo y el texto de ayuda las solapaba; las tarjetas ahora son lo bastante altas" },
+		it = { "Corretto: nel menu del design le descrizioni delle schede erano tagliate in basso e il testo di aiuto le sovrapponeva; le schede ora sono abbastanza alte" },
+		pt = { "Corrigido: no menu de design, as descrições dos cartões ficavam cortadas embaixo e o texto de ajuda as sobrepunha; os cartões agora são altos o suficiente" },
+		ru = { "Исправлено: в меню дизайна описания плиток обрезались снизу, а текст подсказки перекрывал их; теперь плитки достаточно высокие" },
+		ko = { "수정: 디자인 메뉴에서 타일 설명이 아래쪽에서 잘리고 안내 문구가 겹치던 문제. 이제 타일 높이가 충분합니다" },
+		zh = { "修复：设计菜单中卡片说明文字在底部被截断，且提示文字与其重叠；现在卡片高度已足够" },
+		tw = { "修復：外觀選單中卡片說明文字在底部被截斷，且提示文字與其重疊；現在卡片高度已足夠" },
+	},
 	{ v = "1.12.2",
 		de = { "Design \"Blizzard\" originalgetreuer: neutrale dunkle Grautöne mit Bronze-Rahmen und Gold wie in den Fenstern des Spiels, weißer Text, durchsichtig-schwarzer Chat ohne Rahmen und Textschatten wie im Original-Chat" },
 		en = { "Design \"Blizzard\" closer to the original: neutral dark greys with bronze edges and gold like the game's own windows, white text, a see-through black chat without a frame and text shadows like the original chat" },
