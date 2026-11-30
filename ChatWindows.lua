@@ -1713,7 +1713,7 @@ end
 
 -- Where an incoming message of a window shows up for the Magical Messenger: the frame to fly
 -- to and whether the window is read (visible and scrolled to the newest line).
-function ns.CW_Destination(w)
+function ns.CW_Destination(w, allowHidden)
 	local g = w and w.group
 	local f = g and g.frame
 	if not f then return end
@@ -1722,8 +1722,12 @@ function ns.CW_Destination(w)
 		if w.msg and w.msg.AtBottom then atBottom = w.msg:AtBottom() and true or false end
 		return f, atBottom and not w.unread
 	end
-	if g.data and g.data.main and w.launch and w.launch:IsVisible() then return w.launch, false end
+	if g.data and g.data.main and w.launch and w.launch:IsVisible() then
+		return w.launch, false, ns.CW_MainChat and ns.CW_MainChat() -- the tab; the whole chat glows when it lands
+	end
 	if f:IsVisible() then return f, false end
+	-- window closed or hidden at the moment: the bird still goes to the place it stands
+	if allowHidden and f.GetCenter and f:GetCenter() then return f, false end
 end
 
 local function Deliver(event, ...)

@@ -240,6 +240,55 @@ local function Burst(x, y, n, r, g, b, speed, size)
 	end
 end
 
+-------------------------------------------------------------------------------
+-- Landing glow: the whole chat window (or its tab) lights up briefly
+-------------------------------------------------------------------------------
+local pulses, freePulses = {}, {}
+local PULSE_LIFE, MAX_PULSES = 0.8, 4
+
+local function Pulse(dest, r, g, b, cfg)
+	if cfg.particles <= 0 or not dest or not dest.IsVisible or not dest:IsVisible() then return end
+	local p
+	for i = 1, #pulses do if pulses[i].dest == dest then p = pulses[i] break end end
+	if not p then
+		if #pulses >= MAX_PULSES then return end
+		p = table.remove(freePulses)
+		if not p then
+			local t = layer:CreateTexture(nil, "BACKGROUND")
+			t:SetTexture("Interface\\Buttons\\WHITE8X8")
+			t:SetBlendMode("ADD")
+			p = { tex = t }
+		end
+		p.tex:ClearAllPoints()
+		p.tex:SetPoint("TOPLEFT", dest, "TOPLEFT", -2, 2)
+		p.tex:SetPoint("BOTTOMRIGHT", dest, "BOTTOMRIGHT", 2, -2)
+		p.dest = dest
+		pulses[#pulses + 1] = p
+	end
+	p.t, p.r, p.g, p.b = 0, r, g, b
+	p.tex:Show()
+end
+
+local function UpdatePulses(e, alpha)
+	local i = 1
+	while i <= #pulses do
+		local p = pulses[i]
+		p.t = p.t + e
+		local k = p.t / PULSE_LIFE
+		if k >= 1 or not p.dest:IsVisible() then
+			p.tex:Hide()
+			p.dest = nil
+			table.remove(pulses, i)
+			freePulses[#freePulses + 1] = p
+		else
+			-- quick rise, soft fall
+			local a = (k < 0.18 and k / 0.18 or (1 - (k - 0.18) / 0.82) ^ 2) * 0.30 * alpha
+			p.tex:SetVertexColor(p.r, p.g, p.b, a)
+			i = i + 1
+		end
+	end
+end
+
 local function UpdateBirds(e, cfg)
 	local i = 1
 	while i <= #liveBirds do
@@ -249,7 +298,7 @@ local function UpdateBirds(e, cfg)
 		b.phase = b.phase + e * FLAP_FPS * (b.state == "fly" and 1 or 0.55)
 		-- the window may have moved or been closed meanwhile
 		local tx, ty = b.tx, b.ty
-		if b.dest and b.dest.IsVisible and b.dest:IsVisible() then
+		if b.dest and b.dest.GetCenter then
 			local px, py = FramePoint(b.dest, b.aboveCentre)
 			if px then tx, ty = px, py; b.tx, b.ty = px, py end
 		end
@@ -278,6 +327,8 @@ local function UpdateBirds(e, cfg)
 			if b.t >= 1 then
 				b.state = "dissolve"
 				b.dt = 0
+				Pulse(b.glow or b.dest, b.r, b.g, b.b, cfg)
+				if b.glow then Pulse(b.dest, b.r, b.g, b.b, cfg) end
 				Burst(x, y, math.floor(14 * cfg.particles + 0.5), b.r, b.g, b.b, 95 * cfg.size, BIRD * cfg.size * 0.3)
 				if cfg.particles > 0 then
 					Spark("ring", tx, ty, 0, 0, 0.55, 18 * cfg.size, 96 * cfg.size, b.r, b.g, b.b, 0.8, 0)
@@ -302,7 +353,8 @@ local function Tick(_, e)
 	local cfg = Settings()
 	UpdateBirds(e, cfg)
 	UpdateSparks(e, cfg.alpha)
-	if #liveBirds == 0 and #liveSparks == 0 then layer:Hide() end
+	UpdatePulses(e, cfg.alpha)
+	if #liveBirds == 0 and #liveSparks == 0 and #pulses == 0 then layer:Hide() end
 end
 
 local function EnsureLayer()
@@ -380,6 +432,7 @@ function ns:MessengerFly(dest, r, g, b, opts)
 	local dist = math.sqrt((tx - sx) ^ 2 + (ty - sy) ^ 2)
 	local bd = NewBird()
 	bd.dest = dest
+	bd.glow = opts and opts.glow or nil
 	bd.aboveCentre = true
 	bd.sx, bd.sy, bd.tx, bd.ty = sx, sy, tx, ty
 	bd.arc = (math.random() < 0.5 and -1 or 1) * (0.16 + math.random() * 0.14)
@@ -433,11 +486,18 @@ function ns.MessengerNotify(event, cat, targets, ...)
 	if type(author) == "string" and author ~= "" and Ambiguate and Ambiguate(author, "none") == UnitName("player") then return end
 
 	-- where does it go?
-	local dest, read
+	local dest, read, glow
 	if targets and #targets > 0 and ns.CW_Destination then
 		for _, w in ipairs(targets) do
-			local f, rd = ns.CW_Destination(w)
-			if f then dest, read = f, rd break end
+			local f, rd, gl = ns.CW_Destination(w)
+			if f then dest, read, glow = f, rd, gl break end
+		end
+		-- no window of it is open: fly to where the (closed or hidden) window is placed
+		if not dest then
+			for _, w in ipairs(targets) do
+				local f, rd = ns.CW_Destination(w, true)
+				if f then dest, read = f, rd break end
+			end
 		end
 	end
 	if not dest then
@@ -454,7 +514,7 @@ function ns.MessengerNotify(event, cat, targets, ...)
 	-- reserve the slot now, fly one frame later: the chat line is written first
 	lastAt = now
 	C_Timer.After(0, function()
-		if ns:MessengerFly(dest, r, g, b) then stats.sent = stats.sent + 1 end
+		if ns:MessengerFly(dest, r, g, b, { glow = glow }) then stats.sent = stats.sent + 1 end
 	end)
 end
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.6
+- Magical Messenger: Die Vögel fliegen jetzt auch zu geschlossenen oder versteckten Custom-Fenstern an deren Platz, und beim Ankommen leuchtet das ganze Chatfenster (bei angedocktem Chat der ganze Chat samt Tab) kurz in der Farbe des Vogels auf
+
 ## 1.11.5
 - Behoben: Namensvorschläge über @ funktionieren jetzt auch im Kampf und in Dungeons, solange der Text in der Eingabezeile lesbar ist; ein eingeschränktes Gruppenmitglied blendet die übrigen nicht mehr aus
 

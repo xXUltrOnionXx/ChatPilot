@@ -3,6 +3,18 @@ local _, ns = ...
 -- All updates in short, in every language of the game client (newest first).
 -- The first entry is what the thank-you window shows after an update.
 ns.PATCHNOTES = {
+	{ v = "1.11.6",
+		de = { "Magical Messenger: Die Vögel fliegen jetzt auch zu geschlossenen oder versteckten Custom-Fenstern an deren Platz, und beim Ankommen leuchtet das ganze Chatfenster (bei angedocktem Chat der ganze Chat samt Tab) kurz in der Farbe des Vogels auf" },
+		en = { "Magical Messenger: birds now also fly to closed or hidden custom windows at their place, and when a bird arrives the whole chat window (with a docked chat: the whole chat and its tab) briefly lights up in the bird's colour" },
+		fr = { "Magical Messenger : les oiseaux volent aussi vers les fenêtres personnalisées fermées ou masquées, à leur emplacement, et à l'arrivée toute la fenêtre de chat (en mode ancré : tout le chat et son onglet) s'illumine brièvement de la couleur de l'oiseau" },
+		es = { "Magical Messenger: los pájaros ahora también vuelan a las ventanas personalizadas cerradas u ocultas, a su lugar, y al llegar toda la ventana de chat (con chat acoplado: todo el chat y su pestaña) se ilumina brevemente con el color del pájaro" },
+		it = { "Magical Messenger: gli uccelli ora volano anche verso le finestre personalizzate chiuse o nascoste, nella loro posizione, e all'arrivo l'intera finestra di chat (con chat agganciata: tutta la chat e la sua scheda) si illumina brevemente con il colore dell'uccello" },
+		pt = { "Magical Messenger: os pássaros agora também voam para janelas personalizadas fechadas ou ocultas, no lugar delas, e ao chegar toda a janela de chat (com chat encaixado: todo o chat e sua aba) brilha brevemente na cor do pássaro" },
+		ru = { "Magical Messenger: птицы теперь летят и к закрытым или скрытым пользовательским окнам, на их место, а при прилёте всё окно чата (при закреплённом чате - весь чат вместе с вкладкой) ненадолго вспыхивает цветом птицы" },
+		ko = { "Magical Messenger: 새가 닫혔거나 숨겨진 사용자 지정 창의 위치로도 날아가며, 도착하면 채팅 창 전체(도킹된 채팅은 채팅 전체와 탭)가 새의 색으로 잠깐 빛납니다" },
+		zh = { "Magical Messenger：小鸟现在也会飞向已关闭或隐藏的自定义窗口所在位置；抵达时整个聊天窗口（停靠聊天则为整个聊天及其标签）会以小鸟的颜色短暂发光" },
+		tw = { "Magical Messenger：小鳥現在也會飛向已關閉或隱藏的自訂視窗所在位置；抵達時整個聊天視窗（停靠聊天則為整個聊天及其分頁）會以小鳥的顏色短暫發光" },
+	},
 	{ v = "1.11.5",
 		de = { "Behoben: Namensvorschläge über @ funktionieren jetzt auch im Kampf und in Dungeons, solange der Text in der Eingabezeile lesbar ist; ein eingeschränktes Gruppenmitglied blendet die übrigen nicht mehr aus" },
 		en = { "Fixed: name suggestions via @ now also work in combat and in dungeons as long as the text in the input box is readable; one restricted group member no longer hides the others" },
