@@ -3,6 +3,18 @@ local _, ns = ...
 -- All updates in short, in every language of the game client (newest first).
 -- The first entry is what the thank-you window shows after an update.
 ns.PATCHNOTES = {
+	{ v = "1.12.2",
+		de = { "Design \"Blizzard\" originalgetreuer: neutrale dunkle Grautöne mit Bronze-Rahmen und Gold wie in den Fenstern des Spiels, weißer Text, durchsichtig-schwarzer Chat ohne Rahmen und Textschatten wie im Original-Chat" },
+		en = { "Design \"Blizzard\" closer to the original: neutral dark greys with bronze edges and gold like the game's own windows, white text, a see-through black chat without a frame and text shadows like the original chat" },
+		fr = { "Design \"Blizzard\" plus fidèle à l'original : gris foncés neutres avec bords bronze et or comme les fenêtres du jeu, texte blanc, chat noir transparent sans cadre et ombre du texte comme le chat d'origine" },
+		es = { "Diseño \"Blizzard\" más fiel al original: grises oscuros neutros con bordes de bronce y oro como las ventanas del juego, texto blanco, chat negro transparente sin marco y sombra del texto como el chat original" },
+		it = { "Design \"Blizzard\" più fedele all'originale: grigi scuri neutri con bordi bronzo e oro come le finestre del gioco, testo bianco, chat nera trasparente senza cornice e ombra del testo come la chat originale" },
+		pt = { "Design \"Blizzard\" mais fiel ao original: cinzas escuros neutros com bordas de bronze e dourado como as janelas do jogo, texto branco, chat preto transparente sem moldura e sombra no texto como o chat original" },
+		ru = { "Дизайн \"Blizzard\" ближе к оригиналу: нейтральные тёмно-серые тона с бронзовой окантовкой и золотом, как в окнах игры, белый текст, прозрачный чёрный чат без рамки и тень текста как в оригинальном чате" },
+		ko = { "\"Blizzard\" 디자인을 원작에 더 가깝게: 게임 창처럼 청동색 테두리와 금색을 쓴 중립적인 어두운 회색, 흰색 글자, 테두리 없는 반투명 검은 채팅, 원래 채팅 같은 글자 그림자" },
+		zh = { "“Blizzard”外观更贴近原版：与游戏窗口一致的中性深灰、青铜边框和金色，白色文字，无边框的半透明黑色聊天，以及与原版聊天相同的文字阴影" },
+		tw = { "「Blizzard」外觀更貼近原版：與遊戲視窗一致的中性深灰、青銅邊框與金色，白色文字，無邊框的半透明黑色聊天，以及與原版聊天相同的文字陰影" },
+	},
 	{ v = "1.12.1",
 		de = { "Behoben: Im Design-Menü ragte die dritte Design-Kachel (Blizzard) rechts aus dem Fenster; die Kacheln passen sich jetzt der Fensterbreite an" },
 		en = { "Fixed: in the design menu the third design tile (Blizzard) stuck out of the window on the right; the tiles now fit the window width" },

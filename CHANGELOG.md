@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12.2
+- Design "Blizzard" originalgetreuer: neutrale dunkle Grautöne mit Bronze-Rahmen und Gold wie in den Fenstern des Spiels, weißer Text, durchsichtig-schwarzer Chat ohne Rahmen und Textschatten wie im Original-Chat
+
 ## 1.12.1
 - Behoben: Im Design-Menü ragte die dritte Design-Kachel (Blizzard) rechts aus dem Fenster; die Kacheln passen sich jetzt der Fensterbreite an
 

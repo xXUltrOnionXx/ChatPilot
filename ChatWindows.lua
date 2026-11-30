@@ -1048,7 +1048,7 @@ local function CreateGroupFrame(g)
 	elseif f.SetMinResize then f:SetMinResize(MIN_W, MIN_H); f:SetMaxResize(MAX_W, MAX_H) end
 	f:EnableMouse(true)
 	g.bg = UI.Fill(f, C.chatBg)
-	UI.Border(f, C.border)
+	UI.Border(f, C.chatBorder)
 	g.frame = f
 	-- clicking anywhere in the window = the next Enter belongs to it
 	f:HookScript("OnMouseDown", function() ns.cwLast = g end)

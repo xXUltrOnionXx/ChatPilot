@@ -289,6 +289,7 @@ function ns:SetTheme(name)
 	if not UI.THEMES[name] then return end
 	self.S.theme = name
 	UI.ApplyTheme(name)
+	if UI.MessageFont then UI.MessageFont() end
 	if self.UpdateChatButtons then self:UpdateChatButtons() end
 	if self.RefreshMainChat then pcall(self.RefreshMainChat, self) end
 end

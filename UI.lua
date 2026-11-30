@@ -17,6 +17,7 @@ local THEMES = {
 		row       = { 0.115, 0.127, 0.168, 1 },
 		rowHover  = { 0.140, 0.155, 0.205, 1 },
 		border    = { 0.190, 0.210, 0.275, 1 },
+		chatBorder = { 0.190, 0.210, 0.275, 1 },
 		accent    = { 0.31, 0.79, 1, 1 },
 		accentHi  = { 0.50, 0.86, 1, 1 },
 		accentDim = { 0.31, 0.79, 1, 0.16 },
@@ -38,6 +39,7 @@ local THEMES = {
 		row       = { 0.082, 0.196, 0.212, 1 },
 		rowHover  = { 0.110, 0.255, 0.271, 1 },
 		border    = { 0.165, 0.341, 0.349, 1 },
+		chatBorder = { 0.165, 0.341, 0.349, 1 },
 		accent    = { 0.38, 0.93, 0.68, 1 },
 		accentHi  = { 0.58, 0.98, 0.80, 1 },
 		accentDim = { 0.38, 0.93, 0.68, 0.16 },
@@ -56,23 +58,25 @@ local THEMES = {
 -- classic one-line chat messages. Every feature stays; only the looks change.
 THEMES.blizzard = {
 	classic   = true,
-	bg        = { 0.055, 0.047, 0.035, 0.97 },
-	panel     = { 0.098, 0.082, 0.055, 1 },
-	row       = { 0.130, 0.110, 0.075, 1 },
-	rowHover  = { 0.190, 0.160, 0.100, 1 },
-	border    = { 0.540, 0.420, 0.120, 1 },
-	accent    = { 1, 0.82, 0, 1 },
-	accentHi  = { 1, 0.90, 0.42, 1 },
-	accentDim = { 1, 0.82, 0, 0.16 },
-	text      = { 0.96, 0.93, 0.86, 1 },
-	muted     = { 0.64, 0.58, 0.46, 1 },
-	dark      = { 0.05, 0.04, 0.02, 1 },
+	-- neutral dark greys like the game's own frames, gold only where the game uses gold
+	bg        = { 0.075, 0.075, 0.075, 0.97 },
+	panel     = { 0.110, 0.110, 0.110, 1 },
+	row       = { 0.140, 0.140, 0.140, 1 },
+	rowHover  = { 0.200, 0.200, 0.200, 1 },
+	border    = { 0.400, 0.340, 0.210, 1 },   -- the bronze edge of the game's frames
+	chatBorder = { 0, 0, 0, 0 },              -- the game's chat has no frame at all
+	accent    = { 1, 0.82, 0, 1 },            -- NORMAL_FONT_COLOR
+	accentHi  = { 1, 0.90, 0.40, 1 },
+	accentDim = { 1, 0.82, 0, 0.14 },
+	text      = { 1, 1, 1, 1 },               -- HIGHLIGHT_FONT_COLOR
+	muted     = { 0.62, 0.62, 0.62, 1 },
+	dark      = { 0.05, 0.05, 0.05, 1 },
 	orange    = { 1, 0.50, 0.10, 1 },
-	btn       = { 0.160, 0.130, 0.070, 0.95 },
-	chatBg    = { 0, 0, 0, 0.5 },
-	popup     = { 0.030, 0.030, 0.030, 0.95 },
-	glowA     = { 1, 0.82, 0, 1 },
-	glowB     = { 1, 0.82, 0, 1 },
+	btn       = { 0.170, 0.170, 0.170, 0.95 },
+	chatBg    = { 0, 0, 0, 0.40 },            -- the game's chat: black, see-through
+	popup     = { 0.090, 0.090, 0.090, 0.95 },
+	glowA     = { 0.400, 0.340, 0.210, 1 },
+	glowB     = { 0.400, 0.340, 0.210, 1 },
 }
 UI.THEMES = THEMES
 UI.THEME_ORDER = { "modern", "forever", "blizzard" }
@@ -228,8 +232,14 @@ function UI.MessageFont()
 	local path = (ChatFontNormal and ChatFontNormal:GetFont()) or STANDARD_TEXT_FONT
 	local S = ns.S or {}
 	msgFont:SetFont(path, S.textSize or 14, S.textBold and "OUTLINE" or "")
-	msgFont:SetShadowOffset(0, 0)
-	msgFont:SetShadowColor(0, 0, 0, 0)
+	local th = THEMES[UI.theme]
+	if th and th.classic then
+		msgFont:SetShadowOffset(1, -1)   -- like the game's chat text
+		msgFont:SetShadowColor(0, 0, 0, 1)
+	else
+		msgFont:SetShadowOffset(0, 0)
+		msgFont:SetShadowColor(0, 0, 0, 0)
+	end
 	return msgFont
 end
 
