@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12.6
+- Optionen: Beschreibungen unter den Schaltern werden nicht mehr mit "..." mitten im Satz abgeschnitten, sondern umbrechen in eine zweite Zeile, und die Zeilen passen ihre Höhe an
+
 ## 1.12.5
 - Streamer-Modus: Battle.net-Freunde ("… ist jetzt online/offline") und deren Charaktername in Klammern wurden mit vollem Namen angezeigt. Sie werden jetzt wie andere Spieler maskiert
 

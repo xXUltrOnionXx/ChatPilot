@@ -3,6 +3,18 @@ local _, ns = ...
 -- All updates in short, in every language of the game client (newest first).
 -- The first entry is what the thank-you window shows after an update.
 ns.PATCHNOTES = {
+	{ v = "1.12.6",
+		de = { "Optionen: Beschreibungen unter den Schaltern werden nicht mehr mit \"...\" mitten im Satz abgeschnitten, sondern umbrechen in eine zweite Zeile, und die Zeilen passen ihre Höhe an" },
+		en = { "Options: descriptions under the switches are no longer cut off with \"...\" mid-sentence; they wrap onto a second line and the rows adjust their height" },
+		fr = { "Options : les descriptions sous les interrupteurs ne sont plus coupées par \"...\" au milieu d'une phrase ; elles passent à la ligne et les lignes adaptent leur hauteur" },
+		es = { "Opciones: las descripciones bajo los interruptores ya no se cortan con \"...\" a mitad de frase; pasan a una segunda línea y las filas ajustan su altura" },
+		it = { "Opzioni: le descrizioni sotto gli interruttori non vengono più tagliate con \"...\" a metà frase; vanno a capo e le righe adattano la loro altezza" },
+		pt = { "Opções: as descrições abaixo dos interruptores não são mais cortadas com \"...\" no meio da frase; quebram para uma segunda linha e as linhas ajustam a altura" },
+		ru = { "Настройки: описания под переключателями больше не обрываются на полуслове многоточием, а переносятся на вторую строку, высота строк подстраивается" },
+		ko = { "설정: 스위치 아래 설명이 문장 중간에서 \"...\"로 잘리지 않고 다음 줄로 이어지며, 줄 높이가 자동으로 조절됩니다" },
+		zh = { "设置：开关下方的说明不再在句子中间以“...”截断，而是自动换行，行高也会随之调整" },
+		tw = { "設定：開關下方的說明不再於句子中間以「...」截斷，而是自動換行，列高也會隨之調整" },
+	},
 	{ v = "1.12.5",
 		de = { "Streamer-Modus: Battle.net-Freunde (\"… ist jetzt online/offline\") und deren Charaktername in Klammern wurden mit vollem Namen angezeigt. Sie werden jetzt wie andere Spieler maskiert" },
 		en = { "Streamer mode: Battle.net friends (\"... is now online/offline\") and their character name in brackets were shown with their full name. They are now masked like other players" },

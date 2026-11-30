@@ -47,7 +47,21 @@ ns._optionFlows = flows -- for tests
 local function NewFlow(child, y0)
 	local flow = { child = child, y0 = y0, items = {} }
 	flows[#flows + 1] = flow
+	-- descriptions wrap to the width: lay everything out again when the width changes
+	local lastW
+	child:HookScript("OnSizeChanged", function(self, w)
+		if w and w ~= lastW then lastW = w; Relayout(flow) end
+	end)
 	return flow
+end
+
+-- Height a wrapped description needs at the given width (never cut off with "...")
+local function WrapHeight(fs, width)
+	if not width or width < 60 then return 14 end
+	fs:SetWidth(width)
+	local ok, h = pcall(fs.GetStringHeight, fs)
+	if ok and type(h) == "number" and h > 0 then return math.ceil(h) end
+	return 14
 end
 
 local function FlowAdd(flow, frame, parent, opts)
@@ -159,9 +173,9 @@ local function ToggleRow(flow, key, parentRow, onChange)
 	r.label:SetText(L["OPT_" .. key])
 	r.desc = UI.Text(r, "GameFontHighlightSmall", C.muted)
 	r.desc:SetPoint("TOPLEFT", r.label, "BOTTOMLEFT", 0, -5)
-	r.desc:SetPoint("RIGHT", r, "RIGHT", -70, 0)
+	r.desc:SetJustifyH("LEFT")
 	r.desc:SetText(L["DESC_" .. key])
-	r.desc:SetWordWrap(false)
+	r.desc:SetWordWrap(true)
 
 	r.toggle = UI.Toggle(r, function(v)
 		ns.S[key] = v
@@ -178,7 +192,11 @@ local function ToggleRow(flow, key, parentRow, onChange)
 	r.key = key
 	r.dep = parentRow and parentRow.key
 	rows[#rows + 1] = r
-	FlowAdd(flow, r, parentRow)
+	local indent = parentRow and 24 or 0
+	FlowAdd(flow, r, parentRow, { height = function()
+		local w = flow.child:GetWidth() - 48 - indent - 14 - 70
+		return math.max(52, 10 + 14 + 5 + WrapHeight(r.desc, w) + 10)
+	end })
 	if parentRow then MakeExpandable(parentRow, parentRow.toggle, -14) end
 	return r
 end
@@ -199,8 +217,8 @@ local function Card(flow, id, title, desc, parentRow)
 	t:SetText(title)
 	card.desc = UI.Text(header, "GameFontHighlightSmall", C.muted)
 	card.desc:SetPoint("TOPLEFT", t, "BOTTOMLEFT", 0, -5)
-	card.desc:SetPoint("RIGHT", card, "RIGHT", -60, 0)
-	card.desc:SetWordWrap(false)
+	card.desc:SetJustifyH("LEFT")
+	card.desc:SetWordWrap(true)
 	card.desc:SetText(desc)
 	card.chevron = Chevron(card)
 	card.chevron:SetPoint("TOPRIGHT", -12, -11)
@@ -211,8 +229,12 @@ local function Card(flow, id, title, desc, parentRow)
 	card.body:SetPoint("BOTTOMRIGHT")
 	FlowAdd(flow, card, parentRow, { height = function()
 		local open = IsExpanded(card)
+		local w = flow.child:GetWidth() - 48 - (parentRow and 24 or 0) - 14 - 60
+		local headH = math.max(50, 12 + 14 + 5 + WrapHeight(card.desc, w) + 10)
+		header:SetHeight(headH)
+		card.body:SetPoint("TOPLEFT", 0, -headH)
 		card.body:SetShown(open)
-		return open and card.fullHeight or 50
+		return open and (card.fullHeight - 50 + headH) or headH
 	end })
 	if parentRow then MakeExpandable(parentRow, parentRow.toggle, -14) end
 	return card
@@ -284,7 +306,7 @@ local function LayoutChips()
 	end
 	local h = (#words == 0) and 20 or (-y + 24)
 	area:SetHeight(h)
-	SetCardHeight(kwCard, 50 + 44 + h + 14)
+	SetCardHeight(kwCard, 50 + 72 + h + 14)
 end
 
 local function AddKeywords(text)
@@ -312,13 +334,13 @@ local function KeywordCard(flow, parentRow)
 	input.eb:SetScript("OnEnterPressed", function(self) submit(); self:ClearFocus() end)
 	add:SetScript("OnClick", submit)
 	local hint = UI.Text(b, "GameFontHighlightSmall", C.muted)
-	hint:SetPoint("LEFT", add, "RIGHT", 12, 0)
+	hint:SetPoint("TOPLEFT", input, "BOTTOMLEFT", 0, -8)
 	hint:SetPoint("RIGHT", b, "RIGHT", -14, 0)
 	hint:SetJustifyH("LEFT")
-	hint:SetWordWrap(false)
+	hint:SetWordWrap(true)
 	hint:SetText(L.KW_SOUND_HINT)
 	card.chips = CreateFrame("Frame", nil, b)
-	card.chips:SetPoint("TOPLEFT", 14, -44)
+	card.chips:SetPoint("TOPLEFT", 14, -72)
 	card.chips:SetPoint("RIGHT", b, "RIGHT", -14, 0)
 	card.chips:SetHeight(20)
 	card.empty = UI.Text(card.chips, "GameFontHighlightSmall", C.muted)
