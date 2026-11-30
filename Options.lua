@@ -803,7 +803,7 @@ local function BuildDesign(content)
 	FlowAdd(flow, box)
 
 	ToggleRow(flow, "notifyGlow", nil, function() ns:UpdateChatButtons() end)
-	ToggleRow(flow, "chatStyle", nil, function() ns:RefreshMainChat() end)
+	ToggleRow(flow, "chatStyle", nil, function() ns:RefreshMainChat(); if ns.CW_Restyle then pcall(ns.CW_Restyle, ns) end end)
 	local skinRow = ToggleRow(flow, "chatSkin", nil, function(v)
 		-- switches right away, old lines included (no /reload needed)
 		if v then ns:SkinAllChats(); ns:InstallMainChatHooks() else ns:UnskinAllChats() end

@@ -292,6 +292,7 @@ function ns:SetTheme(name)
 	if UI.MessageFont then UI.MessageFont() end
 	if self.UpdateChatButtons then self:UpdateChatButtons() end
 	if self.RefreshMainChat then pcall(self.RefreshMainChat, self) end
+	if self.CW_Restyle then pcall(self.CW_Restyle, self) end
 end
 
 ns._skinned = skinned -- for tests

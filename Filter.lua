@@ -308,12 +308,12 @@ local function Filter(frame, event, msg, author, language, ...)
 		return false
 	end
 
-	if S.spamFilter and SPAM_EVENTS[event] and not Trusted(author) and SpamScore(msg) >= 3 then
+	if S.spamFilter and not ns.cwReplay and SPAM_EVENTS[event] and not Trusted(author) and SpamScore(msg) >= 3 then
 		CountSpam((select(8, ...)))
 		return true
 	end
 
-	if S.hideRepeats and event == "CHAT_MSG_CHANNEL" and IsRepeat(frame, author, msg) then
+	if S.hideRepeats and not ns.cwReplay and event == "CHAT_MSG_CHANNEL" and IsRepeat(frame, author, msg) then
 		return true
 	end
 
@@ -321,7 +321,7 @@ local function Filter(frame, event, msg, author, language, ...)
 	local prefix = ""
 	if S.scamWarn ~= false and event == "CHAT_MSG_WHISPER" and not Trusted(author) then
 		local level = ns.ScamLevel(msg)
-		if level == 2 and S.spamFilter and SpamScore(msg) >= 1 then
+		if level == 2 and S.spamFilter and not ns.cwReplay and SpamScore(msg) >= 1 then
 			CountSpam((select(8, ...)))
 			return true
 		end

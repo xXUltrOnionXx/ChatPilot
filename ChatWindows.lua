@@ -1573,7 +1573,7 @@ local function Archive(w, line)
 	end
 end
 
-local function AddLine(w, text, r, g, b, save, cid, ph)
+local function AddLine(w, text, r, g, b, save, cid, ph, raw, at, deco)
 	if ns.S and ns.S.stream and ns.StreamMask and type(text) == "string" and ns.Usable(text) then
 		local okS, masked = pcall(ns.StreamMask, text)
 		if okS and type(masked) == "string" then text = masked end
@@ -1594,7 +1594,7 @@ local function AddLine(w, text, r, g, b, save, cid, ph)
 	w.count = (w.count or 0) + 1
 	if save then
 		local lines = w.data.lines
-		lines[#lines + 1] = { text, r, g, b, time(), cid, ph }
+		lines[#lines + 1] = { text, r, g, b, at or time(), cid, ph, raw, deco }
 		while #lines > MAX_SAVED_LINES do pcall(Archive, w, table.remove(lines, 1)) end
 	end
 	if w.group and w.group.data and w.group.data.active ~= w.data.id then
@@ -1730,7 +1730,9 @@ function ns.CW_Destination(w, allowHidden)
 	if allowHidden and f.GetCenter and f:GetCenter() then return f, false end
 end
 
-local function Deliver(event, ...)
+-- `only` / `replayAt`: write this one message again into one window only (used to redraw a
+-- window in another design); no bird, no sound, nothing is counted or remembered twice.
+local function DeliverTo(only, replayAt, event, ...)
 	local cat = EVENT_CAT[event]
 	-- online / offline notices also go to windows that picked them
 	local presence = #groups > 0 and event == "CHAT_MSG_SYSTEM" and ns.Usable((...)) and PresenceOf((...)) and true or false
@@ -1740,7 +1742,7 @@ local function Deliver(event, ...)
 	end
 	if not cat then return end
 	if #groups == 0 then
-		if ns.MessengerNotify then pcall(ns.MessengerNotify, event, cat, nil, ...) end
+		if ns.MessengerNotify and not only then pcall(ns.MessengerNotify, event, cat, nil, ...) end
 		return
 	end
 
@@ -1752,8 +1754,8 @@ local function Deliver(event, ...)
 		for _, w in pairs(wins) do if w.data.cats.raid and w.group then raidWindow = true break end end
 	end
 	local targets = {}
-	for _, w in pairs(wins) do
-		if (w.data.cats[cat] or (cat == "raid" and not raidWindow and w.data.cats.party)
+	for _, w in pairs(only and { only } or wins) do
+		if (only or w.data.cats[cat] or (cat == "raid" and not raidWindow and w.data.cats.party)
 			or (presence and w.data.cats.presence)) and w.group then
 			-- a conversation window only takes whispers with its one person
 			local p = w.data.partner
@@ -1776,8 +1778,11 @@ local function Deliver(event, ...)
 		end
 	end
 	-- the Magical Messenger flies to the window (or to the game's chat when no window takes it)
-	if ns.MessengerNotify then pcall(ns.MessengerNotify, event, cat, targets, ...) end
-	if #targets == 0 then stats.noTarget = stats.noTarget + 1 return end
+	if ns.MessengerNotify and not only then pcall(ns.MessengerNotify, event, cat, targets, ...) end
+	if #targets == 0 then
+		if not only then stats.noTarget = stats.noTarget + 1 end
+		return
+	end
 
 	local msg, author = ...
 	if not ns.Usable(msg, author) then
@@ -1808,25 +1813,38 @@ local function Deliver(event, ...)
 	end
 	-- a hidden ("offensive") message: show a notice with a "Show" link, never the text itself
 	local lineID = select(11, ...)
-	local cid = (not isSystem and CensoredLine(lineID)) and lineID or nil
+	local cid = (not only and not isSystem and CensoredLine(lineID)) and lineID or nil
 	local placeholder = cid and (UI.Hex(C.muted) .. L.CW_CENSORED .. " |Hcpcensor:" .. cid .. "|h[" .. L.CW_SHOW .. "]|h|r") or nil
 	local mentioned = not cid and not isOwn and not isSystem and ns.FindMention and ns:FindMention(msg)
 	local key = (isSystem and "~system" or tostring(ns.Normalize(author) or author)) .. "|" .. chatType .. "|" .. tostring(channelNumber or "")
 	local styled = ns.ChatStyled()
+	-- what is needed to draw this message again later (only plain values; the saved text stays as is)
+	local raw
+	if not cid then
+		local nraw = select("#", ...)
+		raw = { ev = event, n = nraw, ... }
+		for i = 1, nraw do
+			local t = type(raw[i])
+			if t ~= "string" and t ~= "number" and t ~= "boolean" and t ~= "nil" then raw = nil break end
+		end
+	end
 
 	for _, w in ipairs(targets) do
+		ns.cwReplay = only and true or nil
 		local args, n = RunFilters(w.msg, event, ...)
-		if not args then stats.filtered = stats.filtered + 1 end
+		ns.cwReplay = nil
+		if not args and not only then stats.filtered = stats.filtered + 1 end
+		if not args and only then return false end
 		if args then
 			if cid then args[1] = placeholder end
 			local ok, text, r, g, b
 			if styled then
 				ok = true
-				local now = time()
+				local now = replayAt or time()
 				local calm = CALM[chatType] or { r or 1, g or 1, b or 1 }
 				-- a calm divider after a longer pause
 				if w.lastT and now - w.lastT > 900 then
-					AddLine(w, UI.Hex(C.muted) .. "—  " .. date("%H:%M", now) .. "  —|r", 1, 1, 1, true)
+					AddLine(w, UI.Hex(C.muted) .. "—  " .. date("%H:%M", now) .. "  —|r", 1, 1, 1, true, nil, nil, nil, replayAt, true)
 					w.lastKey = nil
 				end
 				local body = args[1]
@@ -1858,7 +1876,7 @@ local function Deliver(event, ...)
 						local label = ChannelLabel(chatType, channelNumber, select(9, ...), select(4, ...), author)
 						local head = HeadMark(stripe) .. PlainName(link) .. "  " .. UI.Hex(C.muted) .. date("%H:%M", now)
 							.. (label and (" · " .. label) or "") .. "|r"
-						AddLine(w, head, 1, 1, 1, true)
+						AddLine(w, head, 1, 1, 1, true, nil, nil, nil, replayAt, true)
 					end
 					local lang = select(3, ...)
 					if type(lang) == "string" and lang ~= "" and GetDefaultLanguage and lang ~= GetDefaultLanguage("player") then
@@ -1876,7 +1894,9 @@ local function Deliver(event, ...)
 				ok, text, r, g, b = pcall(Format, event, unpack(args, 1, n))
 			end
 			if ok and text then
-				AddLine(w, text, r, g, b, true, cid, placeholder)
+				AddLine(w, text, r, g, b, true, cid, placeholder, raw, replayAt)
+			end
+			if ok and text and not only then
 				ns:CW_Notify(w, event, cid and "" or (...), select(2, ...))
 				local a = { ... }
 				local t = TargetOf(event, a[2], a[8], a[9], a[13])
@@ -1889,6 +1909,52 @@ local function Deliver(event, ...)
 			end
 		end
 	end
+end
+
+local function Deliver(event, ...) return DeliverTo(nil, nil, event, ...) end
+
+-- Draw a window again with its saved messages in the current design. Messages saved by this
+-- version carry their raw data; older lines (and hidden / censored ones) stay as they were.
+function ns:CW_Restyle()
+	for _, w in pairs(wins) do
+		local old = w.data.lines or {}
+		local unread = w.unread
+		w.data.lines = {}
+		w.msg:Clear()
+		w.live = nil
+		w.lastKey, w.lastT, w.count = nil, nil, 0
+		local function Keep(l)
+			w.msg:AddMessage(l[1], l[2], l[3], l[4])
+			Live(w, l[1], l[2], l[3], l[4], l[6], l[7])
+			w.data.lines[#w.data.lines + 1] = l
+			w.count = w.count + 1
+			w.lastKey = nil
+		end
+		local pending = {}  -- headers / dividers that belong to the next message
+		for _, l in ipairs(old) do
+			if l[9] then
+				pending[#pending + 1] = l
+			else
+				local raw = l[8]
+				local done = false
+				if raw and not l[6] and type(raw.ev) == "string" then
+					local before = #w.data.lines
+					local okR, res = pcall(DeliverTo, w, l[5], raw.ev, unpack(raw, 1, raw.n))
+					done = okR and res ~= false and #w.data.lines > before
+					if not okR then ns.ReportError("restyle", res) end
+				end
+				if not done then
+					for _, p in ipairs(pending) do Keep(p) end
+					Keep(l)
+				end
+				wipe(pending)
+			end
+		end
+		for _, p in ipairs(pending) do Keep(p) end
+		w.unread = unread
+		if w.group then LayoutTabs(w.group) end
+	end
+	UpdateLaunchers()
 end
 
 local evFrame = CreateFrame("Frame")

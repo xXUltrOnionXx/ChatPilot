@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12.4
+- Beim Wechsel des Designs (oder des Schalters "Gesprächs-Look") werden jetzt auch die schon vorhandenen Nachrichten in deinen Chat-Fenstern, Flüster- und Gruppenfenstern neu gezeichnet: im Blizzard-Design klassisch einzeilig, sonst mit Kopfzeilen. Nachrichten aus früheren Versionen bleiben dabei unverändert
+
 ## 1.12.3
 - Behoben: Im Design-Menü wurden die Beschreibungen der Design-Kacheln unten abgeschnitten und der Hinweistext überlappte sie; die Kacheln sind jetzt hoch genug
 

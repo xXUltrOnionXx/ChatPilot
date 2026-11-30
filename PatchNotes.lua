@@ -3,6 +3,18 @@ local _, ns = ...
 -- All updates in short, in every language of the game client (newest first).
 -- The first entry is what the thank-you window shows after an update.
 ns.PATCHNOTES = {
+	{ v = "1.12.4",
+		de = { "Beim Wechsel des Designs (oder des Schalters \"Gesprächs-Look\") werden jetzt auch die schon vorhandenen Nachrichten in deinen Chat-Fenstern, Flüster- und Gruppenfenstern neu gezeichnet: im Blizzard-Design klassisch einzeilig, sonst mit Kopfzeilen. Nachrichten aus früheren Versionen bleiben dabei unverändert" },
+		en = { "Changing the design (or the \"Conversation look\" switch) now also redraws the messages already in your chat, whisper and group windows: classic one-line in the Blizzard design, with header lines otherwise. Messages saved by earlier versions stay unchanged" },
+		fr = { "Changer le design (ou l'interrupteur \"Look de conversation\") redessine maintenant aussi les messages déjà présents dans vos fenêtres de chat, de chuchotements et de groupe : classique sur une ligne dans le design Blizzard, avec lignes d'en-tête sinon. Les messages enregistrés par les versions précédentes restent inchangés" },
+		es = { "Al cambiar el diseño (o el interruptor \"Aspecto de conversación\") ahora también se redibujan los mensajes que ya hay en tus ventanas de chat, susurros y grupo: clásico de una línea en el diseño Blizzard, con líneas de encabezado en los demás. Los mensajes guardados por versiones anteriores no cambian" },
+		it = { "Cambiando il design (o l'interruttore \"Aspetto conversazione\") ora vengono ridisegnati anche i messaggi già presenti nelle finestre di chat, sussurri e gruppo: classico a una riga nel design Blizzard, con righe di intestazione negli altri. I messaggi salvati dalle versioni precedenti restano invariati" },
+		pt = { "Ao mudar o design (ou o interruptor \"Aparência da conversa\"), as mensagens que já estão nas suas janelas de chat, sussurros e grupo também são redesenhadas: clássico de uma linha no design Blizzard, com linhas de cabeçalho nos outros. Mensagens salvas por versões anteriores permanecem inalteradas" },
+		ru = { "При смене дизайна (или переключателя \"Вид бесед\") теперь перерисовываются и уже имеющиеся сообщения в окнах чата, шёпота и группы: в дизайне Blizzard - классические однострочные, в остальных - с заголовками. Сообщения, сохранённые прежними версиями, остаются без изменений" },
+		ko = { "디자인(또는 \"대화 스타일\" 스위치)을 바꾸면 이제 채팅, 귓속말, 파티 창에 이미 있는 메시지도 다시 그려집니다. Blizzard 디자인에서는 클래식 한 줄, 그 외에는 머리글 줄로 표시됩니다. 이전 버전에서 저장된 메시지는 그대로 유지됩니다" },
+		zh = { "更改外观（或“对话样式”开关）时，现在会重绘聊天、密语和队伍窗口中已有的消息：Blizzard 外观为经典单行，其他外观带标题行。旧版本保存的消息保持不变" },
+		tw = { "變更外觀（或「對話樣式」開關）時，現在會重繪聊天、密語與隊伍視窗中已有的訊息：Blizzard 外觀為經典單行，其他外觀則帶標題行。舊版本儲存的訊息維持不變" },
+	},
 	{ v = "1.12.3",
 		de = { "Behoben: Im Design-Menü wurden die Beschreibungen der Design-Kacheln unten abgeschnitten und der Hinweistext überlappte sie; die Kacheln sind jetzt hoch genug" },
 		en = { "Fixed: in the design menu the descriptions of the design tiles were cut off at the bottom and the hint text overlapped them; the tiles are now tall enough" },
