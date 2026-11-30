@@ -3,6 +3,18 @@ local _, ns = ...
 -- All updates in short, in every language of the game client (newest first).
 -- The first entry is what the thank-you window shows after an update.
 ns.PATCHNOTES = {
+	{ v = "1.12.5",
+		de = { "Streamer-Modus: Battle.net-Freunde (\"… ist jetzt online/offline\") und deren Charaktername in Klammern wurden mit vollem Namen angezeigt. Sie werden jetzt wie andere Spieler maskiert" },
+		en = { "Streamer mode: Battle.net friends (\"... is now online/offline\") and their character name in brackets were shown with their full name. They are now masked like other players" },
+		fr = { "Mode streamer : les amis Battle.net (\"… est maintenant en ligne/hors ligne\") et le nom de leur personnage entre parenthèses s'affichaient avec leur nom complet. Ils sont maintenant masqués comme les autres joueurs" },
+		es = { "Modo streamer: los amigos de Battle.net (\"… se ha conectado/desconectado\") y el nombre de su personaje entre paréntesis se mostraban con el nombre completo. Ahora se ocultan como los demás jugadores" },
+		it = { "Modalità streamer: gli amici Battle.net (\"… è ora online/offline\") e il nome del loro personaggio tra parentesi venivano mostrati con il nome completo. Ora vengono mascherati come gli altri giocatori" },
+		pt = { "Modo streamer: amigos da Battle.net (\"… ficou online/offline\") e o nome do personagem entre parênteses eram exibidos com o nome completo. Agora são ocultados como os outros jogadores" },
+		ru = { "Режим стримера: друзья Battle.net («… теперь в сети / не в сети») и имя их персонажа в скобках показывались полным именем. Теперь они скрываются, как и другие игроки" },
+		ko = { "스트리머 모드: Battle.net 친구(\"… 접속/접속 종료\")와 괄호 안의 캐릭터 이름이 전체 이름으로 표시되던 문제를 수정했습니다. 이제 다른 플레이어처럼 가려집니다" },
+		zh = { "主播模式：战网好友（“……已上线/下线”）及括号中的角色名此前会显示完整名称，现在会像其他玩家一样被遮蔽" },
+		tw = { "實況模式：戰網好友（「……已上線/下線」）及括號中的角色名稱先前會顯示完整名稱，現在會像其他玩家一樣被遮蔽" },
+	},
 	{ v = "1.12.4",
 		de = { "Beim Wechsel des Designs (oder des Schalters \"Gesprächs-Look\") werden jetzt auch die schon vorhandenen Nachrichten in deinen Chat-Fenstern, Flüster- und Gruppenfenstern neu gezeichnet: im Blizzard-Design klassisch einzeilig, sonst mit Kopfzeilen. Nachrichten aus früheren Versionen bleiben dabei unverändert" },
 		en = { "Changing the design (or the \"Conversation look\" switch) now also redraws the messages already in your chat, whisper and group windows: classic one-line in the Blizzard design, with header lines otherwise. Messages saved by earlier versions stay unchanged" },

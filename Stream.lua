@@ -75,6 +75,44 @@ local function MaskNames(text)
 	end))
 end
 
+local function ReplaceAll(text, old, new)
+	if old == "" or old == new then return text end
+	local out, pos = {}, 1
+	while true do
+		local a, b = text:find(old, pos, true)
+		if not a then break end
+		out[#out + 1] = text:sub(pos, a - 1)
+		out[#out + 1] = new
+		pos = b + 1
+	end
+	out[#out + 1] = text:sub(pos)
+	return table.concat(out)
+end
+
+-- Battle.net friends ("[Name] is now online", "(game icon Character)"): the account name can be
+-- a real name, so it is masked like other players, also where it appears as plain text
+local function MaskBNet(text)
+	local seen = {}
+	text = text:gsub("(|HBNplayer:[^|]*|h)%[(.-)%]|h", function(open, inner)
+		local plain = inner:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+		local mask
+		if ns.S.streamAnon then mask = AnonName("bn:" .. plain)
+		else mask = plain:match("^([^%s#]+)") or plain end
+		seen[#seen + 1] = { plain, mask }
+		return open .. "[" .. mask .. "]|h"
+	end)
+	-- the character shown behind the game icon
+	text = text:gsub("(%(|T[^|]*|t%s*)([^%)|]+)(%))", function(pre, name, post)
+		local mask
+		if ns.S.streamAnon then mask = AnonName(name)
+		else mask = name:match("^(%S+)") or name end
+		seen[#seen + 1] = { name, mask }
+		return pre .. mask .. post
+	end)
+	for _, p in ipairs(seen) do text = ReplaceAll(text, p[1], p[2]) end
+	return text
+end
+
 -- every line the chat writes goes through here while streaming
 function ns.StreamMask(text)
 	local S = ns.S
@@ -84,6 +122,10 @@ function ns.StreamMask(text)
 	end
 	if (S.streamNames ~= false or S.streamAnon) and text:find("|Hplayer:", 1, true) then
 		text = MaskNames(text)
+	end
+	if (S.streamNames ~= false or S.streamAnon) and text:find("|HBNplayer:", 1, true) then
+		local ok, out = pcall(MaskBNet, text)
+		if ok and type(out) == "string" then text = out end
 	end
 	if S.streamLinks ~= false then
 		local hidden = "|cff8a8a8a[" .. L.ST_LINK .. "]|r"

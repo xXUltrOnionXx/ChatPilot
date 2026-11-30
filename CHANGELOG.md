@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12.5
+- Streamer-Modus: Battle.net-Freunde ("… ist jetzt online/offline") und deren Charaktername in Klammern wurden mit vollem Namen angezeigt. Sie werden jetzt wie andere Spieler maskiert
+
 ## 1.12.4
 - Beim Wechsel des Designs (oder des Schalters "Gesprächs-Look") werden jetzt auch die schon vorhandenen Nachrichten in deinen Chat-Fenstern, Flüster- und Gruppenfenstern neu gezeichnet: im Blizzard-Design klassisch einzeilig, sonst mit Kopfzeilen. Nachrichten aus früheren Versionen bleiben dabei unverändert
 
