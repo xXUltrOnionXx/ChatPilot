@@ -577,6 +577,13 @@ function ns.MessengerNotify(event, cat, targets, ...)
 	end
 	if not dest then return end
 	if S.msgUnread and read then return end
+	do -- for the debug report: where the last bird went
+		local nm = dest.GetName and (dest:GetName()) or "?"
+		local cx, cy
+		if dest.GetCenter then cx, cy = dest:GetCenter() end
+		stats.last = ("%s %s centre %s,%s glow %s"):format(event:sub(10), tostring(nm), tostring(cx and math.floor(cx)), tostring(cy and math.floor(cy)),
+			glow and (glow.GetName and tostring((glow:GetName())) or "yes") or "no")
+	end
 
 	local r, g, b = ColorFor(cat, event, ...)
 	-- reserve the slot now, fly one frame later: the chat line is written first

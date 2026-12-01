@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12.11
+- Debug-Bericht: zeigt jetzt, wohin der letzte Vogel geflogen ist, und den Zustand der Spiel-Tabs
+
 ## 1.12.10
 - Magical Messenger: Ist ein angedocktes eigenes Fenster offen und kommt eine Nachricht für einen Tab des Spiels (z. B. Allgemein), fliegt der Vogel jetzt direkt zu diesem Tab oben und lässt ihn kurz aufleuchten. Das gilt für alle Tabs; ist das jeweilige Fenster offen, fliegt er wie gewohnt dorthin
 

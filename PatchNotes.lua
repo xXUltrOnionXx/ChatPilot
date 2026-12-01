@@ -3,6 +3,18 @@ local _, ns = ...
 -- All updates in short, in every language of the game client (newest first).
 -- The first entry is what the thank-you window shows after an update.
 ns.PATCHNOTES = {
+	{ v = "1.12.11",
+		de = { "Debug-Bericht: zeigt jetzt, wohin der letzte Vogel geflogen ist, und den Zustand der Spiel-Tabs" },
+		en = { "Debug report: now shows where the last bird flew to and the state of the game's tabs" },
+		fr = { "Rapport de débogage : indique maintenant où le dernier oiseau a volé et l'état des onglets du jeu" },
+		es = { "Informe de depuración: ahora muestra adónde voló el último pájaro y el estado de las pestañas del juego" },
+		it = { "Rapporto di debug: mostra ora dove è volato l'ultimo uccellino e lo stato delle schede del gioco" },
+		pt = { "Relatório de depuração: agora mostra para onde voou o último pássaro e o estado das abas do jogo" },
+		ru = { "Отчёт отладки: теперь показывает, куда полетела последняя птица, и состояние вкладок игры" },
+		ko = { "디버그 보고서: 마지막 새가 날아간 위치와 게임 탭의 상태를 표시합니다" },
+		zh = { "调试报告：现在会显示最后一只鸟飞向的位置以及游戏标签的状态" },
+		tw = { "除錯報告：現在會顯示最後一隻鳥飛向的位置以及遊戲分頁的狀態" },
+	},
 	{ v = "1.12.10",
 		de = { "Magical Messenger: Ist ein angedocktes eigenes Fenster offen und kommt eine Nachricht für einen Tab des Spiels (z. B. Allgemein), fliegt der Vogel jetzt direkt zu diesem Tab oben und lässt ihn kurz aufleuchten. Das gilt für alle Tabs; ist das jeweilige Fenster offen, fliegt er wie gewohnt dorthin" },
 		en = { "Magical Messenger: when a docked window of yours is open and a message arrives for one of the game's tabs (e.g. General), the bird now flies straight to that tab at the top and makes it light up briefly. This works for every tab; if that window is open, it flies there as usual" },

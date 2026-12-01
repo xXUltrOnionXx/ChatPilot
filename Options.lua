@@ -1452,6 +1452,22 @@ function ns:DebugReport()
 		local ms = ns.messengerStats or {}
 		local live = ns.MessengerState and select(1, ns:MessengerState()) or 0
 		P("messenger: sent %d, skipped by cooldown %d, in the air %d", ms.sent or 0, ms.skipped or 0, live)
+		if ms.last then P("messenger last bird: %s", ms.last) end
+		for i = 1, (NUM_CHAT_WINDOWS or 10) do
+			local fr, tb = _G["ChatFrame" .. i], _G["ChatFrame" .. i .. "Tab"]
+			if fr and tb then
+				local cx, cy
+				if tb.GetCenter then cx, cy = tb:GetCenter() end
+				local says, chan
+				if type(ChatFrame_ContainsMessageGroup) == "function" then
+					local ok1, a = pcall(ChatFrame_ContainsMessageGroup, fr, "SAY")
+					local ok2, b = pcall(ChatFrame_ContainsMessageGroup, fr, "CHANNEL")
+					says, chan = ok1 and a, ok2 and b
+				end
+				P("game tab %d: tab visible=%s centre %s,%s frame visible=%s say=%s channel=%s", i, tostring(tb:IsVisible()),
+					tostring(cx and math.floor(cx)), tostring(cy and math.floor(cy)), tostring(fr:IsVisible()), tostring(says), tostring(chan))
+			end
+		end
 	end
 	-- custom windows one by one
 	for _, g in ipairs(ns._cw and ns._cw.groups or {}) do
