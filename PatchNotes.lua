@@ -3,6 +3,18 @@ local _, ns = ...
 -- All updates in short, in every language of the game client (newest first).
 -- The first entry is what the thank-you window shows after an update.
 ns.PATCHNOTES = {
+	{ v = "1.12.10",
+		de = { "Magical Messenger: Ist ein angedocktes eigenes Fenster offen und kommt eine Nachricht für einen Tab des Spiels (z. B. Allgemein), fliegt der Vogel jetzt direkt zu diesem Tab oben und lässt ihn kurz aufleuchten. Das gilt für alle Tabs; ist das jeweilige Fenster offen, fliegt er wie gewohnt dorthin" },
+		en = { "Magical Messenger: when a docked window of yours is open and a message arrives for one of the game's tabs (e.g. General), the bird now flies straight to that tab at the top and makes it light up briefly. This works for every tab; if that window is open, it flies there as usual" },
+		fr = { "Magical Messenger : lorsqu'une de vos fenêtres ancrées est ouverte et qu'un message arrive pour un onglet du jeu (p. ex. Général), l'oiseau vole directement vers cet onglet en haut et le fait briller brièvement. Cela vaut pour tous les onglets ; si cette fenêtre est ouverte, il y vole comme d'habitude" },
+		es = { "Magical Messenger: si tienes abierta una ventana propia anclada y llega un mensaje para una pestaña del juego (p. ej. General), el pájaro vuela directo a esa pestaña arriba y la ilumina brevemente. Vale para todas las pestañas; si esa ventana está abierta, vuela allí como siempre" },
+		it = { "Magical Messenger: se hai aperta una finestra ancorata e arriva un messaggio per una scheda del gioco (ad es. Generale), l'uccellino vola direttamente a quella scheda in alto e la fa illuminare brevemente. Vale per tutte le schede; se quella finestra è aperta, vola lì come al solito" },
+		pt = { "Magical Messenger: quando uma janela sua acoplada está aberta e chega uma mensagem para uma aba do jogo (p. ex. Geral), o pássaro voa direto para essa aba no topo e a faz brilhar brevemente. Vale para todas as abas; se essa janela estiver aberta, ele voa até ela como de costume" },
+		ru = { "Magical Messenger: если открыто ваше закреплённое окно и приходит сообщение для вкладки игры (например, «Общий»), птица теперь летит прямо к этой вкладке наверху и ненадолго подсвечивает её. Это работает для всех вкладок; если нужное окно открыто, птица летит к нему как обычно" },
+		ko = { "Magical Messenger: 고정된 내 창이 열려 있을 때 게임 탭(예: 일반)으로 메시지가 오면, 새가 위쪽의 해당 탭으로 바로 날아가 잠깐 빛나게 합니다. 모든 탭에 적용되며, 해당 창이 열려 있으면 평소처럼 그 창으로 날아갑니다" },
+		zh = { "Magical Messenger：当你停靠的自定义窗口处于打开状态，而游戏标签（如“综合”）收到消息时，鸟儿会直接飞向顶部的该标签并让它短暂亮起。所有标签均适用；若对应窗口已打开，则照常飞向该窗口" },
+		tw = { "Magical Messenger：當你停靠的自訂視窗開啟，而遊戲分頁（如「綜合」）收到訊息時，鳥兒會直接飛向頂部的該分頁並讓它短暫亮起。所有分頁皆適用；若對應視窗已開啟，則照常飛向該視窗" },
+	},
 	{ v = "1.12.9",
 		de = { "Neues Käfer-Symbol für den Debug-Knopf (Optionen und Chat-Fenster, vorher fehlte das Bild): leuchtet grün, wenn alles in Ordnung ist, und blinkt rot, wenn ein Problem aufgetreten ist" },
 		en = { "New bug icon for the debug button (options and chat windows, the picture was missing before): it glows green when everything is fine and blinks red when a problem occurred" },

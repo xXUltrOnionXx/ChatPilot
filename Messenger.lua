@@ -246,6 +246,7 @@ end
 local pulses, freePulses = {}, {}
 local PULSE_LIFE, MAX_PULSES = 0.8, 4
 
+local BlizzardTarget
 local function Pulse(dest, r, g, b, cfg)
 	if cfg.particles <= 0 or not dest or not dest.IsVisible or not dest:IsVisible() then return end
 	local p
@@ -469,6 +470,58 @@ end
 
 -- Called for every incoming chat message of the supported types.
 -- targets: the chat windows (ChatPilot's own) that take the message, or nil = the game's chat
+-- Which of the game's chat frames shows this message? Returns the frame when it is visible,
+-- otherwise the frame's tab when that is on screen (docked, another tab selected).
+local GROUP_OF
+local function GroupOf(event)
+	if not GROUP_OF then
+		GROUP_OF = {}
+		if type(ChatTypeGroup) == "table" then
+			for group, list in pairs(ChatTypeGroup) do
+				if type(list) == "table" then
+					for _, ev in ipairs(list) do GROUP_OF[ev] = GROUP_OF[ev] or group end
+				end
+			end
+		end
+	end
+	return GROUP_OF[event]
+end
+
+local function FrameShows(frame, group, event, ...)
+	if type(ChatFrame_ContainsMessageGroup) ~= "function" then return frame == _G.ChatFrame1 end
+	local ok, has = pcall(ChatFrame_ContainsMessageGroup, frame, group)
+	if not (ok and has) then return false end
+	if group == "CHANNEL" then
+		local zoneID, name = select(7, ...), select(9, ...)
+		local names, zones = rawget(frame, "channelList"), rawget(frame, "zoneChannelList")
+		if type(names) == "table" and type(name) == "string" and ns.Usable(name) then
+			local low, found = name:lower(), false
+			for _, n in pairs(names) do if type(n) == "string" and n:lower() == low then found = true break end end
+			if not found and type(zones) == "table" and ns.Usable(zoneID) then
+				for _, z in pairs(zones) do if z == zoneID then found = true break end end
+			end
+			if not found and (next(names) ~= nil or (type(zones) == "table" and next(zones) ~= nil)) then return false end
+		end
+	end
+	return true
+end
+
+function BlizzardTarget(covered, event, ...)
+	local group = GroupOf(event)
+	if not group then return nil end
+	local tabFound
+	for i = 1, (NUM_CHAT_WINDOWS or 10) do
+		local frame = _G["ChatFrame" .. i]
+		if frame and i ~= 2 and FrameShows(frame, group, event, ...) then
+			local shown = frame.IsVisible and frame:IsVisible()
+			if shown and not covered then return frame end
+			local tab = _G["ChatFrame" .. i .. "Tab"]
+			if not tabFound and tab and tab.IsVisible and tab:IsVisible() then tabFound = tab end
+		end
+	end
+	return nil, tabFound
+end
+
 function ns.MessengerNotify(event, cat, targets, ...)
 	local S = ns.S
 	if not S or not S.messenger or not TYPE_OK[cat] then return end
@@ -502,8 +555,22 @@ function ns.MessengerNotify(event, cat, targets, ...)
 		end
 	end
 	if not dest then
-		local main = ns.CW_MainChat and ns.CW_MainChat()
-		if main and main.IsVisible and main:IsVisible() then
+		-- the game's own tabs: a message of a tab you are not looking at (e.g. General while a docked
+		-- window of ours is open) flies to that tab and lights it up; the tab you read is flown to as before
+		-- a docked window of ours is open on top: the game's tabs are behind it, so go to their tab
+		local cover
+		for _, g in ipairs(ns._cw and ns._cw.groups or {}) do
+			if g.data and g.data.main and g.frame and g.frame:IsVisible() then cover = g.frame break end
+		end
+		local chat, tab = BlizzardTarget(cover ~= nil, event, ...)
+		local main = cover or (ns.CW_MainChat and ns.CW_MainChat())
+		if chat then
+			dest = chat
+			read = chat.AtBottom and chat:AtBottom() or false
+		elseif tab then
+			dest, read = tab, false
+			if main and main.IsVisible and main:IsVisible() then glow = main end
+		elseif main and main.IsVisible and main:IsVisible() then
 			dest = main
 			read = main.AtBottom and main:AtBottom() or false
 		end
