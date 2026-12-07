@@ -3,6 +3,18 @@ local _, ns = ...
 -- All updates in short, in every language of the game client (newest first).
 -- The first entry is what the thank-you window shows after an update.
 ns.PATCHNOTES = {
+	{ v = "1.12.13",
+		de = { "Verpasste Flüsternachrichten: Zu jedem Absender steht jetzt, woher du ihn kennst (Freund, Gilde, Gruppe oder Fremder) samt Stufe und Klasse, soweit bekannt. Fremde sind in der Liste markiert", "Neue Taste \"Fremde aufräumen\" entfernt auf einmal alle Gespräche mit Fremden, auf die du nie geantwortet hast (zweimal klicken zum Bestätigen). Freunde, Gilde und Gruppe bleiben" },
+		en = { "Missed whispers: every sender now shows how you know them (friend, guild, group or stranger) plus level and class when known. Strangers are marked in the list", "New \"Clean up strangers\" button removes all conversations with strangers you never answered in one go (click twice to confirm). Friends, guild and group stay" },
+		fr = { "Chuchotements manqués : chaque expéditeur indique maintenant comment vous le connaissez (ami, guilde, groupe ou inconnu), avec niveau et classe si connus. Les inconnus sont marqués dans la liste", "Le nouveau bouton \"Nettoyer les inconnus\" supprime d'un coup toutes les conversations avec des inconnus auxquels vous n'avez jamais répondu (cliquez deux fois pour confirmer). Amis, guilde et groupe restent" },
+		es = { "Susurros perdidos: cada remitente muestra ahora cómo lo conoces (amigo, hermandad, grupo o desconocido), con nivel y clase si se conocen. Los desconocidos aparecen marcados en la lista", "El nuevo botón \"Limpiar desconocidos\" elimina de una vez todas las conversaciones con desconocidos a los que nunca respondiste (haz clic dos veces para confirmar). Amigos, hermandad y grupo se conservan" },
+		it = { "Sussurri persi: ogni mittente mostra ora come lo conosci (amico, gilda, gruppo o sconosciuto), con livello e classe se noti. Gli sconosciuti sono segnati nell'elenco", "Il nuovo pulsante \"Pulisci sconosciuti\" rimuove in un colpo tutte le conversazioni con sconosciuti ai quali non hai mai risposto (clicca due volte per confermare). Amici, gilda e gruppo restano" },
+		pt = { "Sussurros perdidos: cada remetente agora mostra como você o conhece (amigo, guilda, grupo ou desconhecido), com nível e classe quando conhecidos. Desconhecidos ficam marcados na lista", "O novo botão \"Limpar desconhecidos\" remove de uma vez todas as conversas com desconhecidos que você nunca respondeu (clique duas vezes para confirmar). Amigos, guilda e grupo permanecem" },
+		ru = { "Пропущенный шёпот: у каждого отправителя теперь указано, откуда вы его знаете (друг, гильдия, группа или незнакомец), а также уровень и класс, если известны. Незнакомцы отмечены в списке", "Новая кнопка «Очистить незнакомцев» разом удаляет все беседы с незнакомцами, которым вы не отвечали (нажмите дважды для подтверждения). Друзья, гильдия и группа остаются" },
+		ko = { "놓친 귓속말: 각 발신자에 대해 어떻게 아는 사람인지(친구, 길드, 파티, 낯선 사람)와 알려진 경우 레벨과 직업이 표시됩니다. 낯선 사람은 목록에 표시됩니다", "새 \"낯선 사람 정리\" 버튼은 답장한 적 없는 낯선 사람과의 모든 대화를 한 번에 삭제합니다(확인하려면 두 번 클릭). 친구, 길드, 파티는 유지됩니다" },
+		zh = { "错过的密语：现在会显示每个发送者与你的关系（好友、公会、队伍或陌生人），并在已知时显示等级和职业。陌生人会在列表中标记", "新增“清理陌生人”按钮，可一次性删除你从未回复过的陌生人对话（点击两次确认）。好友、公会和队伍保留" },
+		tw = { "錯過的密語：現在會顯示每位發送者與你的關係（好友、公會、隊伍或陌生人），並在已知時顯示等級與職業。陌生人會在列表中標記", "新增「清理陌生人」按鈕，可一次刪除你從未回覆過的陌生人對話（點擊兩次確認）。好友、公會與隊伍保留" },
+	},
 	{ v = "1.12.12",
 		de = { "Magical Messenger: Eine Flüsternachricht, für die es kein eigenes Fenster gibt, fliegt jetzt direkt zum Flüstern-Knopf (Briefsymbol) und lässt ihn aufleuchten, statt zum Chat oder Tab" },
 		en = { "Magical Messenger: a whisper that has no window of its own now flies straight to the whisper button (letter icon) and makes it light up, instead of to the chat or a tab" },

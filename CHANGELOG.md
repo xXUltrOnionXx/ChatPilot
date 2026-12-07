@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12.13
+- Verpasste Flüsternachrichten: Zu jedem Absender steht jetzt, woher du ihn kennst (Freund, Gilde, Gruppe oder Fremder) samt Stufe und Klasse, soweit bekannt. Fremde sind in der Liste markiert
+- Neue Taste "Fremde aufräumen" entfernt auf einmal alle Gespräche mit Fremden, auf die du nie geantwortet hast (zweimal klicken zum Bestätigen). Freunde, Gilde und Gruppe bleiben
+
 ## 1.12.12
 - Magical Messenger: Eine Flüsternachricht, für die es kein eigenes Fenster gibt, fliegt jetzt direkt zum Flüstern-Knopf (Briefsymbol) und lässt ihn aufleuchten, statt zum Chat oder Tab
 

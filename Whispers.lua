@@ -179,6 +179,35 @@ local function NameText(c)
 	return ns.ClassColorText(c.name or "?", c.c)
 end
 
+-- how you know this person: friend / guild / group, or a stranger; plus level and class when known
+local function Known(c, key)
+	if c.bn then return true, nil end
+	local info = ns.PlayerInfo and ns:PlayerInfo(c.target or key or c.name)
+	local src = info and info.src or {}
+	local known = (src.friend or src.guild or src.group) and true or false
+	return known, info
+end
+
+local function InfoText(c, key)
+	local known, info = Known(c, key)
+	local parts = {}
+	if c.bn then
+		parts[#parts + 1] = L.SRC_FRIEND
+	elseif known then
+		local src = info.src
+		if src.friend then parts[#parts + 1] = L.SRC_FRIEND end
+		if src.guild then parts[#parts + 1] = L.SRC_GUILD end
+		if src.group then parts[#parts + 1] = L.SRC_GROUP end
+	else
+		parts[#parts + 1] = "|cffff9a4d" .. L.WH_STRANGER .. "|r"
+	end
+	if info and info.level then parts[#parts + 1] = L.PI_LEVEL:format(info.level) end
+	local cls = c.c or (info and info.class)
+	local names = _G.LOCALIZED_CLASS_NAMES_MALE
+	if cls and names and names[cls] then parts[#parts + 1] = names[cls] end
+	return table.concat(parts, "  |cff6b7383·|r  ")
+end
+
 local function ShowConversation(key)
 	selected = key
 	local c = Store()[key]
@@ -188,6 +217,7 @@ local function ShowConversation(key)
 	win.del:SetShown(c ~= nil)
 	win.popout:SetShown(c ~= nil)
 	win.convName:SetText(c and NameText(c) or "")
+	win.info:SetText(c and InfoText(c, key) or "")
 	if not c then return end
 	if (c.unread or 0) > 0 then
 		c.unread = 0
@@ -259,7 +289,8 @@ function ns:RefreshWhispers()
 		local sel = item.key == selected
 		r.bg:SetColorTexture(unpack(sel and C.rowHover or C.row))
 		r.bar:SetShown(sel)
-		r.name:SetText(NameText(c))
+		local known = Known(c, item.key)
+		r.name:SetText(NameText(c) .. (known and "" or ("  |cffff9a4d" .. L.WH_STRANGER .. "|r")))
 		local lastMsg = c.msgs[#c.msgs]
 		r.prev:SetText(lastMsg and ((lastMsg.o and (L.WH_YOU .. ": ") or "") .. (lastMsg.m or "")) or "")
 		r.time:SetText(date("%H:%M", c.last or 0))
@@ -279,7 +310,7 @@ function ns:RefreshWhispers()
 end
 
 local function Build()
-	win = UI.Window("ChatPilotWhispers", L.WH_TITLE, 720, 460)
+	win = UI.Window("ChatPilotWhispers", L.WH_TITLE, 840, 460)
 	local c = win.content
 
 	local left = CreateFrame("Frame", nil, c)
@@ -330,14 +361,19 @@ local function Build()
 	win.del:SetScript("OnClick", function()
 		if selected then Store()[selected] = nil; selected = nil; Changed(); ns:RefreshWhispers() end
 	end)
+	win.info = UI.Text(right, "GameFontHighlightSmall", C.muted)
+	win.info:SetPoint("TOPLEFT", 14, -74)
+	win.info:SetPoint("RIGHT", right, "RIGHT", -14, 0)
+	win.info:SetJustifyH("LEFT")
+	win.info:SetWordWrap(false)
 	local line = right:CreateTexture(nil, "ARTWORK")
 	line:SetColorTexture(unpack(C.border))
-	line:SetPoint("TOPLEFT", 1, -72)
-	line:SetPoint("TOPRIGHT", -1, -72)
+	line:SetPoint("TOPLEFT", 1, -94)
+	line:SetPoint("TOPRIGHT", -1, -94)
 	line:SetHeight(1)
 
 	local smf = CreateFrame("ScrollingMessageFrame", nil, right)
-	smf:SetPoint("TOPLEFT", 14, -78)
+	smf:SetPoint("TOPLEFT", 14, -100)
 	smf:SetPoint("BOTTOMRIGHT", -14, 10)
 	smf:SetFontObject(UI.MessageFont())
 	smf:SetJustifyH("LEFT")
@@ -355,6 +391,50 @@ local function Build()
 	clear:SetScript("OnClick", function()
 		wipe(Store()); selected = nil; ns.whisperSecret = 0; Changed(); ns:RefreshWhispers()
 	end)
+	-- strangers you never answered (two clicks, so nothing disappears by accident)
+	local clean = UI.Button(c, L.WH_CLEAN, 150, 28)
+	local function Strangers()
+		local list = {}
+		for key, conv in pairs(Store()) do
+			if not conv.bn and not Known(conv, key) then
+				local answered = false
+				for _, m in ipairs(conv.msgs or {}) do if m.o then answered = true break end end
+				if not answered then list[#list + 1] = key end
+			end
+		end
+		return list
+	end
+	win.clean = clean
+	local armed
+	clean:SetScript("OnClick", function(self)
+		local list = Strangers()
+		if #list == 0 then
+			armed = nil
+			self:SetText(L.WH_CLEAN)
+			ns.Print(L.WH_CLEAN_NONE)
+			return
+		end
+		if not armed then
+			armed = true
+			self:SetText(L.WH_CLEAN_SURE:format(#list))
+			C_Timer.After(4, function() if armed then armed = nil; self:SetText(L.WH_CLEAN) end end)
+			return
+		end
+		armed = nil
+		self:SetText(L.WH_CLEAN)
+		for _, key in ipairs(list) do Store()[key] = nil end
+		if selected and not Store()[selected] then selected = nil end
+		ns.Print(L.WH_CLEAN_DONE, #list)
+		Changed()
+		ns:RefreshWhispers()
+	end)
+	clean:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_TOP")
+		GameTooltip:SetText(L.WH_CLEAN)
+		GameTooltip:AddLine(L.WH_CLEAN_TIP, 0.8, 0.8, 0.8, true)
+		GameTooltip:Show()
+	end)
+	clean:HookScript("OnLeave", function() GameTooltip:Hide() end)
 	local readAll = UI.Button(c, L.WH_READ_ALL, 150, 28)
 	readAll:SetPoint("RIGHT", clear, "LEFT", -8, 0)
 	readAll:SetScript("OnClick", function()
@@ -364,6 +444,7 @@ local function Build()
 	end)
 	local opts = UI.Button(c, L.BTN_SETTINGS, 130, 28)
 	opts:SetPoint("RIGHT", readAll, "LEFT", -8, 0)
+	clean:SetPoint("RIGHT", opts, "LEFT", -8, 0)
 	opts:SetScript("OnClick", function() ns:OpenOptions(3) end)
 end
 
