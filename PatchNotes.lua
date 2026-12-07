@@ -3,6 +3,18 @@ local _, ns = ...
 -- All updates in short, in every language of the game client (newest first).
 -- The first entry is what the thank-you window shows after an update.
 ns.PATCHNOTES = {
+	{ v = "1.12.12",
+		de = { "Magical Messenger: Eine Flüsternachricht, für die es kein eigenes Fenster gibt, fliegt jetzt direkt zum Flüstern-Knopf (Briefsymbol) und lässt ihn aufleuchten, statt zum Chat oder Tab" },
+		en = { "Magical Messenger: a whisper that has no window of its own now flies straight to the whisper button (letter icon) and makes it light up, instead of to the chat or a tab" },
+		fr = { "Magical Messenger : un chuchotement sans fenêtre dédiée vole maintenant directement vers le bouton des chuchotements (icône de lettre) et le fait briller, au lieu du chat ou d'un onglet" },
+		es = { "Magical Messenger: un susurro sin ventana propia ahora vuela directo al botón de susurros (icono de carta) y lo ilumina, en lugar de ir al chat o a una pestaña" },
+		it = { "Magical Messenger: un sussurro senza finestra propria vola ora direttamente al pulsante dei sussurri (icona della lettera) e lo illumina, invece che alla chat o a una scheda" },
+		pt = { "Magical Messenger: um sussurro sem janela própria agora voa direto para o botão de sussurros (ícone de carta) e o faz brilhar, em vez de ir para o chat ou uma aba" },
+		ru = { "Magical Messenger: шёпот, для которого нет отдельного окна, теперь летит прямо к кнопке шёпота (значок письма) и подсвечивает её, а не к чату или вкладке" },
+		ko = { "Magical Messenger: 전용 창이 없는 귓속말은 이제 채팅이나 탭 대신 귓속말 버튼(편지 아이콘)으로 바로 날아가 빛나게 합니다" },
+		zh = { "Magical Messenger：没有专属窗口的密语现在会直接飞向密语按钮（信件图标）并使其亮起，而不再飞向聊天或标签" },
+		tw = { "Magical Messenger：沒有專屬視窗的密語現在會直接飛向密語按鈕（信件圖示）並使其亮起，而不再飛向聊天或分頁" },
+	},
 	{ v = "1.12.11",
 		de = { "Debug-Bericht: zeigt jetzt, wohin der letzte Vogel geflogen ist, und den Zustand der Spiel-Tabs" },
 		en = { "Debug report: now shows where the last bird flew to and the state of the game's tabs" },

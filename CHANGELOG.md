@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12.12
+- Magical Messenger: Eine Flüsternachricht, für die es kein eigenes Fenster gibt, fliegt jetzt direkt zum Flüstern-Knopf (Briefsymbol) und lässt ihn aufleuchten, statt zum Chat oder Tab
+
 ## 1.12.11
 - Debug-Bericht: zeigt jetzt, wohin der letzte Vogel geflogen ist, und den Zustand der Spiel-Tabs
 

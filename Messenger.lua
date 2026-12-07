@@ -562,9 +562,17 @@ function ns.MessengerNotify(event, cat, targets, ...)
 		for _, g in ipairs(ns._cw and ns._cw.groups or {}) do
 			if g.data and g.data.main and g.frame and g.frame:IsVisible() then cover = g.frame break end
 		end
-		local chat, tab = BlizzardTarget(cover ~= nil, event, ...)
+		-- a whisper nobody has a window for lands in the whisper list: its button (letter badge) lights up
+		if (event == "CHAT_MSG_WHISPER" or event == "CHAT_MSG_BN_WHISPER") and S.whispers and ns.ChatBarButton then
+			local btn = ns.ChatBarButton("whispers")
+			if btn and btn.IsVisible and btn:IsVisible() then dest, read = btn, false end
+		end
+		local chat, tab
+		if not dest then chat, tab = BlizzardTarget(cover ~= nil, event, ...) end
 		local main = cover or (ns.CW_MainChat and ns.CW_MainChat())
-		if chat then
+		if dest then
+			-- the whisper button
+		elseif chat then
 			dest = chat
 			read = chat.AtBottom and chat:AtBottom() or false
 		elseif tab then
