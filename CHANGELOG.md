@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12.14
+- Fix: Beim Verkleinern des WoW-Fensters oder beim Öffnen großer Fenster wie der Karte (besonders mit Karten-Addons) konnte die Meldung "insecure scripts exceeded execution limit" erscheinen. Das Neuzeichnen der Chat-Fenster wird jetzt gebündelt und gedrosselt
+
 ## 1.12.13
 - Verpasste Flüsternachrichten: Zu jedem Absender steht jetzt, woher du ihn kennst (Freund, Gilde, Gruppe oder Fremder) samt Stufe und Klasse, soweit bekannt. Fremde sind in der Liste markiert
 - Neue Taste "Fremde aufräumen" entfernt auf einmal alle Gespräche mit Fremden, auf die du nie geantwortet hast (zweimal klicken zum Bestätigen). Freunde, Gilde und Gruppe bleiben

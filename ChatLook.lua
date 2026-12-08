@@ -283,7 +283,22 @@ function ns.DecorateMessages(frame, active)
 	if not frame or rawget(frame, "cpDeco") or not frame.RefreshDisplay then return end
 	local deco = { pool = {}, used = 0, active = active }
 	frame.cpDeco = deco
-	hooksecurefunc(frame, "RefreshDisplay", function(self) pcall(Redraw, self) end)
+	-- the game redraws a chat many times while a window is resized or the screen changes: draw our
+	-- blocks at most a few times per frame and never from inside ourselves (the 0.15 s pass below tidies up)
+	local busy, lastT, burst = false, 0, 0
+	hooksecurefunc(frame, "RefreshDisplay", function(self)
+		if busy then return end
+		local now = GetTime()
+		if now == lastT then
+			burst = burst + 1
+			if burst > 2 then return end
+		else
+			lastT, burst = now, 0
+		end
+		busy = true
+		pcall(Redraw, self)
+		busy = false
+	end)
 	if frame.HookScript then
 		local acc = 0
 		frame:HookScript("OnUpdate", function(self, elapsed)

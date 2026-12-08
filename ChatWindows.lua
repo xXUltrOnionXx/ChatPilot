@@ -1242,7 +1242,15 @@ local function CreateGroupFrame(g)
 		Save(g)
 		LayoutTabs(g)
 	end)
-	f:SetScript("OnSizeChanged", function() if g.data then LayoutTabs(g) end end)
+	local layoutWait
+	f:SetScript("OnSizeChanged", function()
+		if not g.data or layoutWait then return end
+		layoutWait = true
+		C_Timer.After(0.05, function()
+			layoutWait = nil
+			if g.data then LayoutTabs(g) end
+		end)
+	end)
 	return f
 end
 
@@ -1280,7 +1288,16 @@ local function CreateMessageFrame(w)
 	if ns.DecorateMessages then ns.DecorateMessages(m, function() return ns.ChatStyled() end) end
 	m:HookScript("OnMouseDown", function() if w.group then ns.cwLast = w.group end end)
 	-- lines that arrived while the window was hidden or not sized yet are drawn when it appears
-	local function Redraw(self) if self.RefreshDisplay then pcall(self.RefreshDisplay, self) end end
+	-- (once in a while only: resizing the game window or opening a big frame resizes a lot)
+	local redrawWait
+	local function Redraw(self)
+		if not self.RefreshDisplay or redrawWait then return end
+		redrawWait = true
+		C_Timer.After(0.1, function()
+			redrawWait = nil
+			if self:IsShown() then pcall(self.RefreshDisplay, self) end
+		end)
+	end
 	m:HookScript("OnShow", Redraw)
 	m:HookScript("OnSizeChanged", Redraw)
 	m:EnableMouseWheel(true)

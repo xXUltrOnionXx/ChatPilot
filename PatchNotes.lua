@@ -3,6 +3,18 @@ local _, ns = ...
 -- All updates in short, in every language of the game client (newest first).
 -- The first entry is what the thank-you window shows after an update.
 ns.PATCHNOTES = {
+	{ v = "1.12.14",
+		de = { "Fix: Beim Verkleinern des WoW-Fensters oder beim Öffnen großer Fenster wie der Karte (besonders mit Karten-Addons) konnte die Meldung \"insecure scripts exceeded execution limit\" erscheinen. Das Neuzeichnen der Chat-Fenster wird jetzt gebündelt und gedrosselt" },
+		en = { "Fix: shrinking the WoW window or opening big frames like the map (especially with map addons) could trigger the \"insecure scripts exceeded execution limit\" message. Redrawing the chat windows is now bundled and throttled" },
+		fr = { "Correctif : réduire la fenêtre de WoW ou ouvrir de grands cadres comme la carte (surtout avec des addons de carte) pouvait provoquer le message \"insecure scripts exceeded execution limit\". Le redessin des fenêtres de chat est désormais regroupé et limité" },
+		es = { "Corrección: al reducir la ventana de WoW o abrir ventanas grandes como el mapa (sobre todo con addons de mapa) podía aparecer el mensaje \"insecure scripts exceeded execution limit\". El redibujado de las ventanas de chat ahora se agrupa y se limita" },
+		it = { "Correzione: ridurre la finestra di WoW o aprire grandi finestre come la mappa (soprattutto con addon per la mappa) poteva causare il messaggio \"insecure scripts exceeded execution limit\". Il ridisegno delle finestre di chat ora è raggruppato e limitato" },
+		pt = { "Correção: reduzir a janela do WoW ou abrir janelas grandes como o mapa (principalmente com addons de mapa) podia causar a mensagem \"insecure scripts exceeded execution limit\". O redesenho das janelas de chat agora é agrupado e limitado" },
+		ru = { "Исправление: при уменьшении окна WoW или открытии больших окон, например карты (особенно с аддонами карты), могло появляться сообщение \"insecure scripts exceeded execution limit\". Перерисовка окон чата теперь объединяется и ограничивается" },
+		ko = { "수정: WoW 창을 줄이거나 지도 같은 큰 창을 열 때(특히 지도 애드온 사용 시) \"insecure scripts exceeded execution limit\" 메시지가 나타날 수 있던 문제를 고쳤습니다. 채팅 창 다시 그리기를 묶고 제한합니다" },
+		zh = { "修复：缩小 WoW 窗口或打开地图等大型窗口时（尤其搭配地图插件），可能出现“insecure scripts exceeded execution limit”提示。现在聊天窗口的重绘会被合并并限速" },
+		tw = { "修復：縮小 WoW 視窗或開啟地圖等大型視窗時（尤其搭配地圖插件），可能出現「insecure scripts exceeded execution limit」提示。現在聊天視窗的重繪會被合併並限速" },
+	},
 	{ v = "1.12.13",
 		de = { "Verpasste Flüsternachrichten: Zu jedem Absender steht jetzt, woher du ihn kennst (Freund, Gilde, Gruppe oder Fremder) samt Stufe und Klasse, soweit bekannt. Fremde sind in der Liste markiert", "Neue Taste \"Fremde aufräumen\" entfernt auf einmal alle Gespräche mit Fremden, auf die du nie geantwortet hast (zweimal klicken zum Bestätigen). Freunde, Gilde und Gruppe bleiben" },
 		en = { "Missed whispers: every sender now shows how you know them (friend, guild, group or stranger) plus level and class when known. Strangers are marked in the list", "New \"Clean up strangers\" button removes all conversations with strangers you never answered in one go (click twice to confirm). Friends, guild and group stay" },

@@ -1452,6 +1452,17 @@ function ns:DebugReport()
 		local ms = ns.messengerStats or {}
 		local live = ns.MessengerState and select(1, ns:MessengerState()) or 0
 		P("messenger: sent %d, skipped by cooldown %d, in the air %d", ms.sent or 0, ms.skipped or 0, live)
+		-- the game's own measurement of what ChatPilot costs (milliseconds per frame)
+		if C_AddOnProfiler and C_AddOnProfiler.GetAddOnMetric and Enum and Enum.AddOnProfilerMetric then
+			local M, out = Enum.AddOnProfilerMetric, {}
+			for _, key in ipairs({ "SessionAverageTime", "RecentAverageTime", "PeakTime", "CountTimeOver5Ms", "CountTimeOver10Ms", "CountTimeOver50Ms" }) do
+				if M[key] then
+					local ok, v = pcall(C_AddOnProfiler.GetAddOnMetric, "ChatPilot", M[key])
+					if ok and type(v) == "number" then out[#out + 1] = ("%s=%.2f"):format(key, v) end
+				end
+			end
+			if #out > 0 then P("cpu: %s", table.concat(out, " ")) end
+		end
 		if ms.last then P("messenger last bird: %s", ms.last) end
 		for i = 1, (NUM_CHAT_WINDOWS or 10) do
 			local fr, tb = _G["ChatFrame" .. i], _G["ChatFrame" .. i .. "Tab"]
