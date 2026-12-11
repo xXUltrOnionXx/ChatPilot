@@ -1851,7 +1851,7 @@ local function DeliverTo(only, replayAt, event, ...)
 		end
 	end
 
-	local displayed = false
+	local deliveredTargets = {}
 	for _, w in ipairs(targets) do
 		ns.cwReplay = only and true or nil
 		local args, n = RunFilters(w.msg, event, ...)
@@ -1918,7 +1918,7 @@ local function DeliverTo(only, replayAt, event, ...)
 			end
 			if ok and text then
 				AddLine(w, text, r, g, b, true, cid, placeholder, raw, replayAt)
-				displayed = true
+				deliveredTargets[#deliveredTargets + 1] = w
 			end
 			if ok and text and not only then
 				ns:CW_Notify(w, event, cid and "" or (...), select(2, ...))
@@ -1933,8 +1933,8 @@ local function DeliverTo(only, replayAt, event, ...)
 			end
 		end
 	end
-	if displayed and not only and ns.MessengerNotify then
-		pcall(ns.MessengerNotify, event, cat, targets, ...)
+	if #deliveredTargets > 0 and not only and ns.MessengerNotify then
+		pcall(ns.MessengerNotify, event, cat, deliveredTargets, ...)
 	end
 end
 
