@@ -3,6 +3,10 @@ local _, ns = ...
 -- All updates in short, in every language of the game client (newest first).
 -- The first entry is what the thank-you window shows after an update.
 ns.PATCHNOTES = {
+	{ v = "1.12.15",
+		de = { "Nachrichtenversand: bei fehlender oder ablehnender Client-Schnittstelle bleibt der Text erhalten und wird an den Blizzard-Chat übergeben", "Magical Messenger: keine Animation mehr für Nachrichten, die alle ChatPilot-Fenster herausfiltern", "Spam-Zähler: Cache für bereits gezählte Zeilen ist jetzt begrenzt" },
+		en = { "Sending: if the client send API is missing or rejects the call, text is retained and handed to Blizzard chat", "Magical Messenger: no bird for messages filtered out by every ChatPilot window", "Spam counter: cache of previously counted line IDs is now bounded" },
+	},
 	{ v = "1.12.14",
 		de = { "Fix: Beim Verkleinern des WoW-Fensters oder beim Öffnen großer Fenster wie der Karte (besonders mit Karten-Addons) konnte die Meldung \"insecure scripts exceeded execution limit\" erscheinen. Das Neuzeichnen der Chat-Fenster wird jetzt gebündelt und gedrosselt" },
 		en = { "Fix: shrinking the WoW window or opening big frames like the map (especially with map addons) could trigger the \"insecure scripts exceeded execution limit\" message. Redrawing the chat windows is now bundled and throttled" },
