@@ -1796,10 +1796,13 @@ local function DeliverTo(only, replayAt, event, ...)
 			if ok then targets[#targets + 1] = w end
 		end
 	end
-	-- the Magical Messenger flies to the window (or to the game's chat when no window takes it)
-	if ns.MessengerNotify and not only then pcall(ns.MessengerNotify, event, cat, targets, ...) end
+	-- Only notify after a real message is accepted by a ChatPilot window.
+	-- Without a ChatPilot target the Blizzard chat remains the destination.
 	if #targets == 0 then
-		if not only then stats.noTarget = stats.noTarget + 1 end
+		if not only then
+			stats.noTarget = stats.noTarget + 1
+			if ns.MessengerNotify then pcall(ns.MessengerNotify, event, cat, nil, ...) end
+		end
 		return
 	end
 
@@ -1848,6 +1851,7 @@ local function DeliverTo(only, replayAt, event, ...)
 		end
 	end
 
+	local displayed = false
 	for _, w in ipairs(targets) do
 		ns.cwReplay = only and true or nil
 		local args, n = RunFilters(w.msg, event, ...)
@@ -1914,6 +1918,7 @@ local function DeliverTo(only, replayAt, event, ...)
 			end
 			if ok and text then
 				AddLine(w, text, r, g, b, true, cid, placeholder, raw, replayAt)
+				displayed = true
 			end
 			if ok and text and not only then
 				ns:CW_Notify(w, event, cid and "" or (...), select(2, ...))
@@ -1927,6 +1932,9 @@ local function DeliverTo(only, replayAt, event, ...)
 				end
 			end
 		end
+	end
+	if displayed and not only and ns.MessengerNotify then
+		pcall(ns.MessengerNotify, event, cat, targets, ...)
 	end
 end
 
