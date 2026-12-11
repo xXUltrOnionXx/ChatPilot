@@ -384,20 +384,25 @@ local function HandOver(t, text)
 	if open then open(prefix .. text) end
 end
 
+-- Returning true means the client send function was invoked without raising an error,
+-- NOT that the server acknowledged delivery. Never discard input when no send API exists.
 local function Send(t, text)
+	if not t or not t.type then return false end
 	if t.type == "BN_WHISPER" then
 		local bn = BNSendWhisper or (C_BattleNet and C_BattleNet.SendWhisper)
-		if bn then bn(t.id, text) end
-		return
+		if type(bn) ~= "function" or not t.id then return false end
+		return bn(t.id, text) ~= false
 	end
 	local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
-	if not send then return end
+	if type(send) ~= "function" then return false end
 	if t.type == "WHISPER" then
-		send(text, "WHISPER", nil, t.name)
+		if not t.name or t.name == "" then return false end
+		return send(text, "WHISPER", nil, t.name) ~= false
 	elseif t.type == "CHANNEL" then
-		send(text, "CHANNEL", nil, t.number)
+		if not t.number then return false end
+		return send(text, "CHANNEL", nil, t.number) ~= false
 	else
-		send(text, t.type)
+		return send(text, t.type) ~= false
 	end
 end
 
@@ -2454,8 +2459,8 @@ function ns:CW_Submit(g)
 		HandOver(t, text)
 		return
 	end
-	local ok = pcall(Send, t, text)
-	if ok then
+	local ok, invoked = pcall(Send, t, text)
+	if ok and invoked then
 		-- first the input itself: empty it and give the keyboard back, then the extras
 		if eb.AddHistoryLine then eb:AddHistoryLine(text) end
 		eb:SetText("")
