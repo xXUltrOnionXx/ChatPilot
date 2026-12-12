@@ -275,7 +275,7 @@ local SLASH = { GUILD = "/g ", OFFICER = "/o ", PARTY = "/p ", RAID = "/ra ", IN
 	SAY = "/s ", YELL = "/y ", EMOTE = "/e " }
 
 local function SameTarget(a, b)
-	return a and b and a.type == b.type and a.name == b.name and a.number == b.number
+	return a and b and a.type == b.type and a.name == b.name and a.number == b.number and a.id == b.id
 end
 
 local function ShortChannel(name)
@@ -371,7 +371,8 @@ local function Locked()
 	return (C_ChatInfo and C_ChatInfo.InChatMessagingLockdown and ns.SafeBool(C_ChatInfo.InChatMessagingLockdown(), true)) or false
 end
 
--- hand the text to the game's own input box (slash commands, restricted times)
+-- Hand off commands/restricted text to the game's own input; never discard text
+-- if the native chat entry point is not available.
 local function HandOver(t, text)
 	local prefix = ""
 	if t then
@@ -381,11 +382,92 @@ local function HandOver(t, text)
 	end
 	if text:sub(1, 1) == "/" then prefix = "" end
 	local open = ChatFrame_OpenChat or (ChatFrameUtil and ChatFrameUtil.OpenChat)
-	if open then open(prefix .. text) end
+	if type(open) ~= "function" then return false end
+	return pcall(open, prefix .. text)
 end
 
--- Returning true means the client send function was invoked without raising an error,
--- NOT that the server acknowledged delivery. Never discard input when no send API exists.
+-- An API call returning without an error is NOT proof a whisper was sent.
+-- Observe the independent client event stream before addon display filters.
+local pendingWhispers, sendSeq = {}, 0
+local SEND_CONFIRM_SECONDS, MAX_PENDING = 8, 24
+local sendStats = { attempted = 0, confirmed = 0, unconfirmed = 0, rejected = 0 }
+ns.cwSendStats = sendStats -- metadata only; never persist message text
+
+local function SendNotice(message)
+	if UIErrorsFrame and UIErrorsFrame.AddMessage then
+		pcall(UIErrorsFrame.AddMessage, UIErrorsFrame, message, 1, 0.3, 0.15)
+	elseif ns.Print then ns.Print(message) end
+end
+
+local function DropPending(p)
+	for i, v in ipairs(pendingWhispers) do
+		if v == p then table.remove(pendingWhispers, i); return end
+	end
+end
+
+local function RecipientOf(t)
+	if type(t) ~= "table" or type(t.name) ~= "string" or not ns.Usable(t.name) then return nil end
+	return ns.Normalize and ns.Normalize(t.name) or t.name
+end
+
+local function TrackWhisper(t, text, g, draft)
+	if not t or (t.type ~= "WHISPER" and t.type ~= "BN_WHISPER") then return nil end
+	sendSeq = sendSeq + 1
+	local p = {
+		id = sendSeq, event = t.type == "WHISPER" and "CHAT_MSG_WHISPER_INFORM" or "CHAT_MSG_BN_WHISPER_INFORM",
+		text = text, draft = draft, name = RecipientOf(t), bnID = t.type == "BN_WHISPER" and t.id or nil,
+		group = g, windowID = g and g.data and g.data.active,
+	}
+	pendingWhispers[#pendingWhispers + 1] = p
+	if #pendingWhispers > MAX_PENDING then
+		local old = table.remove(pendingWhispers, 1)
+		old.done = true
+		sendStats.unconfirmed = sendStats.unconfirmed + 1
+		SendNotice(L.CW_SEND_UNCONFIRMED)
+	end
+	C_Timer.After(SEND_CONFIRM_SECONDS, function()
+		if p.done then return end
+		p.done = true
+		DropPending(p)
+		sendStats.unconfirmed = sendStats.unconfirmed + 1
+		-- Recover the draft only if the user has not started writing another
+		-- message or switched active window. Never resend automatically.
+		local eb = g and g.input
+		if eb and g.data and g.data.active == p.windowID and eb.GetText and eb:GetText() == "" then
+			eb:SetText(p.draft or p.text)
+		end
+		SendNotice(L.CW_SEND_UNCONFIRMED)
+	end)
+	return p
+end
+
+local confirmFrame = CreateFrame("Frame")
+confirmFrame:RegisterEvent("CHAT_MSG_WHISPER_INFORM")
+confirmFrame:RegisterEvent("CHAT_MSG_BN_WHISPER_INFORM")
+confirmFrame:SetScript("OnEvent", function(_, event, msg, author, ...)
+	if type(msg) ~= "string" or not ns.Usable(msg, author) then return end
+	local bnID = select(11, ...) -- original arg 13 (msg=1, author=2)
+	for _, p in ipairs(pendingWhispers) do
+		if not p.done and p.event == event and p.text == msg then
+			local same
+			if event == "CHAT_MSG_BN_WHISPER_INFORM" then
+				same = ns.Usable(bnID) and p.bnID == bnID
+			else
+				same = p.name and RecipientOf({ name = author }) == p.name
+			end
+			if same then
+				p.done = true
+				DropPending(p)
+				sendStats.confirmed = sendStats.confirmed + 1
+				if p.group and ns.CW_SendFlash then pcall(ns.CW_SendFlash, ns, p.group) end
+				return
+			end
+		end
+	end
+end)
+
+-- A successful API invocation is NOT a server delivery acknowledgement.
+-- Return false if the client cannot even attempt to send; do not retry automatically.
 local function Send(t, text)
 	if not t or not t.type then return false end
 	if t.type == "BN_WHISPER" then
@@ -1501,22 +1583,23 @@ end
 -------------------------------------------------------------------------------
 -- Messages
 -------------------------------------------------------------------------------
-local getFilters = ChatFrame_GetMessageEventFilters or (ChatFrameUtil and ChatFrameUtil.GetMessageEventFilters)
-
+-- Blizzard message filters are for Blizzard chat frames. Re-running every
+-- installed third-party filter on a custom ScrollingMessageFrame can mutate
+-- foreign addon state, double-process messages or silently hide outgoing whispers.
+-- Apply ChatPilot's own filter only; original Blizzard frames remain untouched.
+local function Pack(...) return { n = select("#", ...), ... } end
 local function RunFilters(frame, event, ...)
 	local args, n = { ... }, select("#", ...)
-	local list = getFilters and getFilters(event)
-	if not list then return args, n end
-	for _, filter in ipairs(list) do
-		local res = { pcall(filter, frame, event, unpack(args, 1, n)) }
-		if res[1] then
-			if res[2] then return nil end
-			if res[3] ~= nil then
-				args = {}
-				for i = 3, #res do args[i - 2] = res[i] end
-				n = math.max(n, #res - 2)
-			end
-		end
+	if not ns.Filter or not ns.Usable(...) then return args, n end
+	local res = Pack(pcall(ns.Filter, frame, event, unpack(args, 1, n)))
+	if not res[1] then
+		ns.ReportError("custom chat filter", res[2])
+		return args, n -- never discard a message after formatting fails
+	end
+	if res[2] then return nil end
+	if res.n > 2 and res[3] ~= nil then
+		args, n = {}, res.n - 2
+		for i = 3, res.n do args[i - 2] = res[i] end
 	end
 	return args, n
 end
