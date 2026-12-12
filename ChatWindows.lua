@@ -275,7 +275,7 @@ local SLASH = { GUILD = "/g ", OFFICER = "/o ", PARTY = "/p ", RAID = "/ra ", IN
 	SAY = "/s ", YELL = "/y ", EMOTE = "/e " }
 
 local function SameTarget(a, b)
-	return a and b and a.type == b.type and a.name == b.name and a.number == b.number
+	return a and b and a.type == b.type and a.name == b.name and a.number == b.number and a.id == b.id
 end
 
 local function ShortChannel(name)
@@ -371,33 +371,124 @@ local function Locked()
 	return (C_ChatInfo and C_ChatInfo.InChatMessagingLockdown and ns.SafeBool(C_ChatInfo.InChatMessagingLockdown(), true)) or false
 end
 
--- hand the text to the game's own input box (slash commands, restricted times)
+-- Hand off commands/restricted text to the game's own input; never discard text
+-- if the native chat entry point is not available.
 local function HandOver(t, text)
 	local prefix = ""
 	if t then
-		if t.type == "WHISPER" then prefix = "/w " .. t.name .. " "
-		elseif t.type == "CHANNEL" then prefix = "/" .. tostring(t.number) .. " "
+		if t.type == "WHISPER" then
+			if type(t.name) ~= "string" or t.name == "" or not ns.Usable(t.name) then return false end
+			prefix = "/w " .. t.name .. " "
+		elseif t.type == "CHANNEL" then
+			if not t.number or not ns.Usable(t.number) then return false end
+			prefix = "/" .. tostring(t.number) .. " "
 		elseif SLASH[t.type] then prefix = SLASH[t.type] end
 	end
 	if text:sub(1, 1) == "/" then prefix = "" end
 	local open = ChatFrame_OpenChat or (ChatFrameUtil and ChatFrameUtil.OpenChat)
-	if open then open(prefix .. text) end
+	if type(open) ~= "function" then return false end
+	return pcall(open, prefix .. text)
 end
 
+-- An API call returning without an error is NOT proof a whisper was sent.
+-- Observe the independent client event stream before addon display filters.
+local pendingWhispers, sendSeq = {}, 0
+local SEND_CONFIRM_SECONDS, MAX_PENDING = 8, 24
+local sendStats = { attempted = 0, confirmed = 0, unconfirmed = 0, rejected = 0 }
+ns.cwSendStats = sendStats -- metadata only; never persist message text
+
+local function SendNotice(message)
+	if UIErrorsFrame and UIErrorsFrame.AddMessage then
+		pcall(UIErrorsFrame.AddMessage, UIErrorsFrame, message, 1, 0.3, 0.15)
+	elseif ns.Print then ns.Print(message) end
+end
+
+local function DropPending(p)
+	for i, v in ipairs(pendingWhispers) do
+		if v == p then table.remove(pendingWhispers, i); return end
+	end
+end
+
+local function RecipientOf(t)
+	if type(t) ~= "table" or type(t.name) ~= "string" or not ns.Usable(t.name) then return nil end
+	return ns.Normalize and ns.Normalize(t.name) or t.name
+end
+
+local function TrackWhisper(t, text, g, draft)
+	if not t or (t.type ~= "WHISPER" and t.type ~= "BN_WHISPER") then return nil end
+	sendSeq = sendSeq + 1
+	local p = {
+		id = sendSeq, event = t.type == "WHISPER" and "CHAT_MSG_WHISPER_INFORM" or "CHAT_MSG_BN_WHISPER_INFORM",
+		text = text, draft = draft, name = RecipientOf(t), bnID = t.type == "BN_WHISPER" and t.id or nil,
+		group = g, windowID = g and g.data and g.data.active,
+	}
+	pendingWhispers[#pendingWhispers + 1] = p
+	if #pendingWhispers > MAX_PENDING then
+		local old = table.remove(pendingWhispers, 1)
+		old.done = true
+		sendStats.unconfirmed = sendStats.unconfirmed + 1
+		SendNotice(L.CW_SEND_UNCONFIRMED)
+	end
+	C_Timer.After(SEND_CONFIRM_SECONDS, function()
+		if p.done then return end
+		p.done = true
+		DropPending(p)
+		sendStats.unconfirmed = sendStats.unconfirmed + 1
+		-- Recover the draft only if the user has not started writing another
+		-- message or switched active window. Never resend automatically.
+		local eb = g and g.input
+		if eb and g.data and g.data.active == p.windowID and eb.GetText and eb:GetText() == "" then
+			eb:SetText(p.draft or p.text)
+		end
+		SendNotice(L.CW_SEND_UNCONFIRMED)
+	end)
+	return p
+end
+
+local confirmFrame = CreateFrame("Frame")
+confirmFrame:RegisterEvent("CHAT_MSG_WHISPER_INFORM")
+confirmFrame:RegisterEvent("CHAT_MSG_BN_WHISPER_INFORM")
+confirmFrame:SetScript("OnEvent", function(_, event, msg, author, ...)
+	if type(msg) ~= "string" or not ns.Usable(msg, author) then return end
+	local bnID = select(11, ...) -- original arg 13 (msg=1, author=2)
+	for _, p in ipairs(pendingWhispers) do
+		if not p.done and p.event == event and p.text == msg then
+			local same
+			if event == "CHAT_MSG_BN_WHISPER_INFORM" then
+				same = ns.Usable(bnID) and p.bnID == bnID
+			else
+				same = p.name and RecipientOf({ name = author }) == p.name
+			end
+			if same then
+				p.done = true
+				DropPending(p)
+				sendStats.confirmed = sendStats.confirmed + 1
+				if p.group and ns.CW_SendFlash then pcall(ns.CW_SendFlash, ns, p.group) end
+				return
+			end
+		end
+	end
+end)
+
+-- A successful API invocation is NOT a server delivery acknowledgement.
+-- Return false if the client cannot even attempt to send; do not retry automatically.
 local function Send(t, text)
+	if not t or not t.type then return false end
 	if t.type == "BN_WHISPER" then
 		local bn = BNSendWhisper or (C_BattleNet and C_BattleNet.SendWhisper)
-		if bn then bn(t.id, text) end
-		return
+		if type(bn) ~= "function" or not t.id then return false end
+		return bn(t.id, text) ~= false
 	end
 	local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
-	if not send then return end
+	if type(send) ~= "function" then return false end
 	if t.type == "WHISPER" then
-		send(text, "WHISPER", nil, t.name)
+		if not t.name or t.name == "" then return false end
+		return send(text, "WHISPER", nil, t.name) ~= false
 	elseif t.type == "CHANNEL" then
-		send(text, "CHANNEL", nil, t.number)
+		if not t.number then return false end
+		return send(text, "CHANNEL", nil, t.number) ~= false
 	else
-		send(text, t.type)
+		return send(text, t.type) ~= false
 	end
 end
 
@@ -1496,22 +1587,23 @@ end
 -------------------------------------------------------------------------------
 -- Messages
 -------------------------------------------------------------------------------
-local getFilters = ChatFrame_GetMessageEventFilters or (ChatFrameUtil and ChatFrameUtil.GetMessageEventFilters)
-
+-- Blizzard message filters are for Blizzard chat frames. Re-running every
+-- installed third-party filter on a custom ScrollingMessageFrame can mutate
+-- foreign addon state, double-process messages or silently hide outgoing whispers.
+-- Apply ChatPilot's own filter only; original Blizzard frames remain untouched.
+local function Pack(...) return { n = select("#", ...), ... } end
 local function RunFilters(frame, event, ...)
 	local args, n = { ... }, select("#", ...)
-	local list = getFilters and getFilters(event)
-	if not list then return args, n end
-	for _, filter in ipairs(list) do
-		local res = { pcall(filter, frame, event, unpack(args, 1, n)) }
-		if res[1] then
-			if res[2] then return nil end
-			if res[3] ~= nil then
-				args = {}
-				for i = 3, #res do args[i - 2] = res[i] end
-				n = math.max(n, #res - 2)
-			end
-		end
+	if not ns.Filter or not ns.Usable(...) then return args, n end
+	local res = Pack(pcall(ns.Filter, frame, event, unpack(args, 1, n)))
+	if not res[1] then
+		ns.ReportError("custom chat filter", res[2])
+		return args, n -- never discard a message after formatting fails
+	end
+	if res[2] then return nil end
+	if res.n > 2 and res[3] ~= nil then
+		args, n = {}, res.n - 2
+		for i = 3, res.n do args[i - 2] = res[i] end
 	end
 	return args, n
 end
@@ -1791,10 +1883,13 @@ local function DeliverTo(only, replayAt, event, ...)
 			if ok then targets[#targets + 1] = w end
 		end
 	end
-	-- the Magical Messenger flies to the window (or to the game's chat when no window takes it)
-	if ns.MessengerNotify and not only then pcall(ns.MessengerNotify, event, cat, targets, ...) end
+	-- Only notify after a real message is accepted by a ChatPilot window.
+	-- Without a ChatPilot target the Blizzard chat remains the destination.
 	if #targets == 0 then
-		if not only then stats.noTarget = stats.noTarget + 1 end
+		if not only then
+			stats.noTarget = stats.noTarget + 1
+			if ns.MessengerNotify then pcall(ns.MessengerNotify, event, cat, nil, ...) end
+		end
 		return
 	end
 
@@ -1843,6 +1938,7 @@ local function DeliverTo(only, replayAt, event, ...)
 		end
 	end
 
+	local deliveredTargets = {}
 	for _, w in ipairs(targets) do
 		ns.cwReplay = only and true or nil
 		local args, n = RunFilters(w.msg, event, ...)
@@ -1909,6 +2005,7 @@ local function DeliverTo(only, replayAt, event, ...)
 			end
 			if ok and text then
 				AddLine(w, text, r, g, b, true, cid, placeholder, raw, replayAt)
+				deliveredTargets[#deliveredTargets + 1] = w
 			end
 			if ok and text and not only then
 				ns:CW_Notify(w, event, cid and "" or (...), select(2, ...))
@@ -1922,6 +2019,9 @@ local function DeliverTo(only, replayAt, event, ...)
 				end
 			end
 		end
+	end
+	if #deliveredTargets > 0 and not only and ns.MessengerNotify then
+		pcall(ns.MessengerNotify, event, cat, deliveredTargets, ...)
 	end
 end
 
@@ -2272,7 +2372,18 @@ local function Current(g)
 	local w = g and g.data and wins[g.data.active]
 	if not w then return end
 	if not w.target then
-		w.target = w.data.last or Targets(w)[1]
+		local p = w.data.partner
+		if p then
+			-- A dedicated conversation must never fall back to a different
+			-- recipient or to a WoW whisper with a Battle.net display name.
+			if p.bn then
+				if p.id then w.target = { type = "BN_WHISPER", name = p.label or p.name, id = p.id } end
+			elseif type(p.name) == "string" and p.name ~= "" then
+				w.target = { type = "WHISPER", name = p.name }
+			end
+		else
+			w.target = w.data.last or Targets(w)[1]
+		end
 	end
 	return w, w.target
 end
@@ -2431,46 +2542,62 @@ end
 
 function ns:CW_Submit(g)
 	local eb = g.input
-	local text = eb:GetText() or ""
-	text = text:gsub("^%s+", ""):gsub("%s+$", "")
+	local entered = eb:GetText() or ""
+	local text = entered:gsub("^%s+", ""):gsub("%s+$", "")
 	if text == "" then eb:ClearFocus() return end
 	text = ns.cwExpand(eb, text)
-	eb.cpLinks = nil
 	local w, t = Current(g)
 	if text:sub(1, 1) == "/" then
 		local ct, rest = ParseCommand(w, text, true)
 		if ct then
-			-- "/w Name" + Enter: just set the target (like the game); with text: send it here
 			self:CW_SetTarget(g, ct)
 			t = ct
 			text = (rest or ""):gsub("^%s+", ""):gsub("%s+$", "")
-			if text == "" then eb:SetText(""); return end
+			if text == "" then eb:SetText(""); eb.cpLinks = nil; return end
 		end
 	end
-	if text:sub(1, 1) == "/" or not t or Locked() then
-		-- slash commands and restricted moments go through the game's own chat box
-		eb:SetText("")
-		eb:ClearFocus()
-		HandOver(t, text)
+	local isCommand = text:sub(1, 1) == "/"
+	if not isCommand and (not t or (t.type == "WHISPER" and
+		(type(t.name) ~= "string" or t.name == "" or not ns.Usable(t.name)))
+		or (t.type == "BN_WHISPER" and (not t.id or not ns.Usable(t.id)))) then
+		SendNotice(L.CW_NO_TARGET_HINT) -- never silently send to SAY instead
 		return
 	end
-	local ok = pcall(Send, t, text)
-	if ok then
-		-- first the input itself: empty it and give the keyboard back, then the extras
-		if eb.AddHistoryLine then eb:AddHistoryLine(text) end
-		eb:SetText("")
-		-- like the normal chat: after sending, the keyboard goes back to the game
-		-- (otherwise ability keys would end up in the input box in a fight)
+	if isCommand or Locked() then
+		-- Chat commands and messaging lockdown must pass through the native input.
+		-- Do NOT discard the user's draft if that input cannot be opened.
 		eb:ClearFocus()
-		pcall(ns.CW_SendFlash, ns, g)
-		if w and w.msg then pcall(function() w.msg:ScrollToBottom(); HideNewHint(w) end) end
-		if t.type == "WHISPER" and ChatEdit_SetLastTellTarget and ns.Usable(t.name) then
-			pcall(ChatEdit_SetLastTellTarget, t.name, "WHISPER")
+		if HandOver(t, text) then
+			eb:SetText("")
+			eb.cpLinks = nil
+		else
+			eb:SetText(entered)
+			SendNotice(L.CW_SEND_NO_API)
 		end
-	else
-		eb:SetText("")
-		eb:ClearFocus()
-		HandOver(t, text)
+		return
+	end
+	-- Register first, because a client may fire the inform event synchronously.
+	local pending = TrackWhisper(t, text, g, entered)
+	sendStats.attempted = sendStats.attempted + 1
+	local ok, invoked = pcall(Send, t, text)
+	if not (ok and invoked) and not (pending and pending.done) then
+		sendStats.rejected = sendStats.rejected + 1
+		if pending then pending.done = true; DropPending(pending) end
+		-- A failed API call has ambiguous side effects. Keep the text for
+		-- manual recovery and never auto-send a second copy.
+		SendNotice(L.CW_SEND_FAILED)
+		if not ok then ns.ReportError("chat send API", "send invocation failed (details withheld to protect private text)") end
+		return
+	end
+	-- The client accepted an attempted send, not a server delivery receipt.
+	if eb.AddHistoryLine then eb:AddHistoryLine(text) end
+	eb:SetText("")
+	eb.cpLinks = nil
+	eb:ClearFocus()
+	if not pending then pcall(ns.CW_SendFlash, ns, g) end
+	if w and w.msg then pcall(function() w.msg:ScrollToBottom(); HideNewHint(w) end) end
+	if t.type == "WHISPER" and ChatEdit_SetLastTellTarget and ns.Usable(t.name) then
+		pcall(ChatEdit_SetLastTellTarget, t.name, "WHISPER")
 	end
 end
 
@@ -2750,8 +2877,13 @@ function ns:CW_OpenConversation(conv, drag)
 	if Data.hidden then Data.hidden = false end
 	local g = NewGroup(d)
 	Select(g, w)
-	local t = conv.bn and bnID and { type = "BN_WHISPER", name = conv.name, id = bnID } or { type = "WHISPER", name = partner.name }
-	self:CW_SetTarget(g, t)
+	local t
+	if conv.bn then
+		if bnID then t = { type = "BN_WHISPER", name = conv.name, id = bnID } end
+	else
+		t = { type = "WHISPER", name = partner.name }
+	end
+	if t then self:CW_SetTarget(g, t) else self:CW_UpdateChip(g) end
 	w.msg:ScrollToBottom()
 	if drag then StartDrag(g) end
 	return w
@@ -2900,6 +3032,8 @@ function ns:CW_Debug(g)
 		local st = ns.cwStats or {}
 		Put("all windows this session: shown %d, filtered %d, restricted %d (failed %d), no window for event %d, kept open %d",
 			st.shown or 0, st.filtered or 0, st.secret or 0, st.secretFail or 0, st.noTarget or 0, st.keptOpen or 0)
+		Put("send attempts=%d confirmed whispers=%d unconfirmed=%d rejected=%d pending=%d", sendStats.attempted, sendStats.confirmed, sendStats.unconfirmed, sendStats.rejected, #pendingWhispers)
+		Put("custom chat filters: ChatPilot only (external filters still apply to Blizzard chat)")
 		Put("chat style=%s skin=%s conflict=%s", YN(ns.S.chatStyle), YN(ns.S.chatSkin), YN(ns.skinConflict))
 		local errs = ns.errors or {}
 		Put("caught errors: %d", #errs)

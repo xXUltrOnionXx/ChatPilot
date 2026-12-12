@@ -201,11 +201,20 @@ function ns.ScamLevel(msg)
 	return ok and level or 0
 end
 
-local countedLines = {}
+-- Keep the recent message IDs bounded. Per-frame filtering may report the same
+-- chat line repeatedly; suppress only those repeated callbacks, not identical text.
+local countedLines, countedOrder = {}, {}
+local COUNTED_LIMIT = 1024
 local function CountSpam(lineID)
 	if lineID ~= nil and not ns.Usable(lineID) then lineID = nil end -- protected: just count
 	if lineID and countedLines[lineID] then return end
-	if lineID then countedLines[lineID] = true end
+	if lineID then
+		countedLines[lineID] = true
+		countedOrder[#countedOrder + 1] = lineID
+		if #countedOrder > COUNTED_LIMIT then
+			countedLines[table.remove(countedOrder, 1)] = nil
+		end
+	end
 	ns.spamHidden = (ns.spamHidden or 0) + 1
 	if ns.db then
 		local today = date("%Y-%m-%d")
@@ -298,7 +307,9 @@ local function Filter(frame, event, msg, author, language, ...)
 		if hidden then return false, hidden, author, language, ... end
 	end
 
-	if S.markForeign and IsForeign(language) then
+	-- Outgoing whispers must not disappear just because the language is foreign.
+	if S.markForeign and event ~= "CHAT_MSG_WHISPER_INFORM"
+		and event ~= "CHAT_MSG_BN_WHISPER_INFORM" and IsForeign(language) then
 		if S.hideForeign then return true end
 		if not ns.MainChatModern or ns.MainChatModern() then
 			local new = "|cff8a8a8a" .. msg .. "|r |cff666666" .. L.UNREADABLE .. "|r"

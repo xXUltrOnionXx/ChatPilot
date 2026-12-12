@@ -1434,6 +1434,10 @@ function ns:DebugReport()
 	local st = ns.cwStats or {}
 	P("custom chats: shown %d, hidden by a filter %d, restricted text shown %d (failed %d), no window for event %d, kept open %d, caught errors %d",
 		st.shown or 0, st.filtered or 0, st.secret or 0, st.secretFail or 0, st.noTarget or 0, st.keptOpen or 0, #(ns.errors or {}))
+	local sends = ns.cwSendStats or {}
+	P("whisper send observations: attempts=%d outgoing events=%d unconfirmed=%d API failures=%d (not delivery receipts)",
+		sends.attempted or 0, sends.confirmed or 0, sends.unconfirmed or 0, sends.rejected or 0)
+	P("custom filter isolation: own filters only; other addons still filter Blizzard\'s chat")
 	local nGroups, nShown = 0, 0
 	for _, g in ipairs(ns._cw and ns._cw.groups or {}) do
 		nGroups = nGroups + 1

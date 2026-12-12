@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.12.16 RC1
+- Whisper-Sendeversuche werden gegen das WoW-Ausgangsereignis geprüft; bei fehlender Rückmeldung nach acht Sekunden Warnung und, wenn möglich, Rückgabe des Entwurfs. Kein automatischer Neuversand.
+- ChatPilot-eigene Fenster führen keine externen Blizzard-Chatfilter mehr erneut aus; andere Addons filtern weiterhin den Blizzard-Chat.
+- Korrekturen bei fehlenden Sende-APIs, ungültigen Whisper-Zielen und Battle.net-Konversationen ohne Konto-ID.
+- Diagnose zählt nur Versuche/Bestätigungen/ungeklärte Sendungen, keine privaten Nachrichteninhalte.
+
+
 ## 1.12.14
 - Fix: Beim Verkleinern des WoW-Fensters oder beim Öffnen großer Fenster wie der Karte (besonders mit Karten-Addons) konnte die Meldung "insecure scripts exceeded execution limit" erscheinen. Das Neuzeichnen der Chat-Fenster wird jetzt gebündelt und gedrosselt
 
