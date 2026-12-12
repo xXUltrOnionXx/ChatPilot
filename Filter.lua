@@ -307,7 +307,9 @@ local function Filter(frame, event, msg, author, language, ...)
 		if hidden then return false, hidden, author, language, ... end
 	end
 
-	if S.markForeign and IsForeign(language) then
+	-- Outgoing whispers must not disappear just because the language is foreign.
+	if S.markForeign and event ~= "CHAT_MSG_WHISPER_INFORM"
+		and event ~= "CHAT_MSG_BN_WHISPER_INFORM" and IsForeign(language) then
 		if S.hideForeign then return true end
 		if not ns.MainChatModern or ns.MainChatModern() then
 			local new = "|cff8a8a8a" .. msg .. "|r |cff666666" .. L.UNREADABLE .. "|r"
