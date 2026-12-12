@@ -2556,7 +2556,14 @@ function ns:CW_Submit(g)
 			if text == "" then eb:SetText(""); eb.cpLinks = nil; return end
 		end
 	end
-	if text:sub(1, 1) == "/" or Locked() then
+	local isCommand = text:sub(1, 1) == "/"
+	if not isCommand and (not t or (t.type == "WHISPER" and
+		(type(t.name) ~= "string" or t.name == "" or not ns.Usable(t.name)))
+		or (t.type == "BN_WHISPER" and (not t.id or not ns.Usable(t.id)))) then
+		SendNotice(L.CW_NO_TARGET_HINT) -- never silently send to SAY instead
+		return
+	end
+	if isCommand or Locked() then
 		-- Chat commands and messaging lockdown must pass through the native input.
 		-- Do NOT discard the user's draft if that input cannot be opened.
 		eb:ClearFocus()
@@ -2569,13 +2576,6 @@ function ns:CW_Submit(g)
 		end
 		return
 	end
-	if not t or (t.type == "WHISPER" and
-		(type(t.name) ~= "string" or t.name == "" or not ns.Usable(t.name)))
-		or (t.type == "BN_WHISPER" and (not t.id or not ns.Usable(t.id))) then
-		SendNotice(L.CW_NO_TARGET_HINT) -- never silently send to SAY instead
-		return
-	end
-
 	-- Register first, because a client may fire the inform event synchronously.
 	local pending = TrackWhisper(t, text, g, entered)
 	sendStats.attempted = sendStats.attempted + 1
