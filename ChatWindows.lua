@@ -376,8 +376,12 @@ end
 local function HandOver(t, text)
 	local prefix = ""
 	if t then
-		if t.type == "WHISPER" then prefix = "/w " .. t.name .. " "
-		elseif t.type == "CHANNEL" then prefix = "/" .. tostring(t.number) .. " "
+		if t.type == "WHISPER" then
+			if type(t.name) ~= "string" or t.name == "" or not ns.Usable(t.name) then return false end
+			prefix = "/w " .. t.name .. " "
+		elseif t.type == "CHANNEL" then
+			if not t.number or not ns.Usable(t.number) then return false end
+			prefix = "/" .. tostring(t.number) .. " "
 		elseif SLASH[t.type] then prefix = SLASH[t.type] end
 	end
 	if text:sub(1, 1) == "/" then prefix = "" end
@@ -2582,7 +2586,7 @@ function ns:CW_Submit(g)
 		-- A failed API call has ambiguous side effects. Keep the text for
 		-- manual recovery and never auto-send a second copy.
 		SendNotice(L.CW_SEND_FAILED)
-		if not ok then ns.ReportError("chat send API", invoked) end
+		if not ok then ns.ReportError("chat send API", "send invocation failed (details withheld to protect private text)") end
 		return
 	end
 	-- The client accepted an attempted send, not a server delivery receipt.
