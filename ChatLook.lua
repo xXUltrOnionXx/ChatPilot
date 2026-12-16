@@ -60,9 +60,7 @@ local AddFilter = ChatFrame_AddMessageEventFilter
 function ns:InstallMainChatHooks()
 	if ns.mainHooks or not ns.MainChatModern() then return end
 	ns.mainHooks = true
-	if AddFilter then
-		for _, ev in ipairs(EVENTS) do AddFilter(ev, Note) end
-	end
+	for _, ev in ipairs(EVENTS) do ns.AddChatFilter(ev, Note) end
 	-- Register only when enabled. OnChatFrame immediately visits already-seen
 	-- frames as well as future ones; rescanning alone skips the login frames.
 	ns.OnChatFrame(function(frame)

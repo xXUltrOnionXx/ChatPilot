@@ -3,6 +3,18 @@ local _, ns = ...
 -- All updates in short, in every language of the game client (newest first).
 -- The first entry is what the thank-you window shows after an update.
 ns.PATCHNOTES = {
+	{ v = "1.12.15",
+		de = { "Fix: In Kämpfen und Instanzen, wenn der Chat eingeschränkt ist, konnte beim Eintreffen eines Flüsterns die Fehlermeldung \"attempt to perform string conversion on a secret string value\" erscheinen. ChatPilot schaltet seine Chat-Filter jetzt aus, solange der Chat eingeschränkt ist, und danach wieder ein" },
+		en = { "Fix: in fights and instances, while chat is restricted, an incoming whisper could trigger the error \"attempt to perform string conversion on a secret string value\". ChatPilot now switches its chat filters off while chat is restricted and back on afterwards" },
+		fr = { "Correctif : en combat et en instance, lorsque le chat est restreint, un chuchotement entrant pouvait provoquer l'erreur \"attempt to perform string conversion on a secret string value\". ChatPilot désactive maintenant ses filtres de chat tant que le chat est restreint, puis les réactive" },
+		es = { "Corrección: en combates e instancias, mientras el chat está restringido, un susurro entrante podía provocar el error \"attempt to perform string conversion on a secret string value\". ChatPilot ahora desactiva sus filtros de chat mientras el chat está restringido y los reactiva después" },
+		it = { "Correzione: in combattimento e nelle istanze, mentre la chat è limitata, un sussurro in arrivo poteva causare l'errore \"attempt to perform string conversion on a secret string value\". ChatPilot ora disattiva i suoi filtri chat finché la chat è limitata e poi li riattiva" },
+		pt = { "Correção: em combates e instâncias, enquanto o chat está restrito, um sussurro recebido podia causar o erro \"attempt to perform string conversion on a secret string value\". O ChatPilot agora desliga seus filtros de chat enquanto o chat está restrito e os liga de novo depois" },
+		ru = { "Исправление: в бою и в подземельях, пока чат ограничен, входящий шёпот мог вызывать ошибку \"attempt to perform string conversion on a secret string value\". Теперь ChatPilot отключает свои фильтры чата, пока чат ограничен, и включает их снова после" },
+		ko = { "수정: 전투와 인스턴스에서 채팅이 제한된 동안 귓속말이 오면 \"attempt to perform string conversion on a secret string value\" 오류가 날 수 있던 문제를 고쳤습니다. 이제 채팅이 제한된 동안에는 채팅 필터를 끄고, 끝나면 다시 켭니다" },
+		zh = { "修复：在战斗和副本中聊天受限时，收到密语可能触发“attempt to perform string conversion on a secret string value”错误。现在聊天受限期间 ChatPilot 会关闭其聊天过滤器，结束后再重新开启" },
+		tw = { "修復：在戰鬥和副本中聊天受限時，收到密語可能觸發「attempt to perform string conversion on a secret string value」錯誤。現在聊天受限期間 ChatPilot 會關閉其聊天過濾器，結束後再重新開啟" },
+	},
 	{ v = "1.12.14",
 		de = { "Fix: Beim Verkleinern des WoW-Fensters oder beim Öffnen großer Fenster wie der Karte (besonders mit Karten-Addons) konnte die Meldung \"insecure scripts exceeded execution limit\" erscheinen. Das Neuzeichnen der Chat-Fenster wird jetzt gebündelt und gedrosselt" },
 		en = { "Fix: shrinking the WoW window or opening big frames like the map (especially with map addons) could trigger the \"insecure scripts exceeded execution limit\" message. Redrawing the chat windows is now bundled and throttled" },

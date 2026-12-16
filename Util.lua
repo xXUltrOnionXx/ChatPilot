@@ -255,3 +255,57 @@ end
 if type(FCF_OpenTemporaryWindow) == "function" then
 	hooksecurefunc("FCF_OpenTemporaryWindow", function() ns.ScanChatFrames() end)
 end
+
+
+-------------------------------------------------------------------------------
+-- Chat filters, only while the game shows chat normally.
+-- A filter is addon code that runs inside the game's own chat handler. While chat is restricted
+-- (messages arrive as secret values) such a call taints the handler and the game's own steps after it
+-- (e.g. remembering who whispered you) fail. Restricted messages can't be changed anyway,
+-- so the filters are simply taken out while the restriction lasts and put back afterwards.
+-------------------------------------------------------------------------------
+do
+	local add = ChatFrame_AddMessageEventFilter or (ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter)
+	local remove = ChatFrame_RemoveMessageEventFilter or (ChatFrameUtil and ChatFrameUtil.RemoveMessageEventFilter)
+	local gated, active = {}, true
+
+	function ns.AddChatFilter(event, fn)
+		gated[#gated + 1] = { event, fn }
+		if active and add then add(event, fn) end
+	end
+
+	local function Restricted()
+		local f = C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
+		if not f then return false end
+		local ok, v = pcall(f)
+		return ok and ns.SafeBool(v, true) or false
+	end
+
+	function ns.SyncChatFilters()
+		if not (add and remove) then return end
+		local lock = Restricted()
+		if lock and active then
+			active = false
+			for _, g in ipairs(gated) do pcall(remove, g[1], g[2]) end
+		elseif not lock and not active then
+			active = true
+			for _, g in ipairs(gated) do pcall(add, g[1], g[2]) end
+		end
+	end
+
+	local f = CreateFrame("Frame")
+	for _, ev in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "ENCOUNTER_START",
+		"ENCOUNTER_END", "CHALLENGE_MODE_START", "CHALLENGE_MODE_COMPLETED", "ZONE_CHANGED_NEW_AREA",
+		"CHAT_MESSAGING_LOCKDOWN_CHANGED", "CHAT_MESSAGING_LOCKDOWN_STATE_CHANGED" }) do
+		pcall(f.RegisterEvent, f, ev)
+	end
+	f:SetScript("OnEvent", function() ns.SyncChatFilters() end)
+	-- and a calm check in between, in case the game changes the state without an event
+	local acc = 0
+	f:SetScript("OnUpdate", function(_, e)
+		acc = acc + e
+		if acc < 0.5 then return end
+		acc = 0
+		ns.SyncChatFilters()
+	end)
+end

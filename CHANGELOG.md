@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12.15
+- Fix: In Kämpfen und Instanzen, wenn der Chat eingeschränkt ist, konnte beim Eintreffen eines Flüsterns die Fehlermeldung "attempt to perform string conversion on a secret string value" erscheinen. ChatPilot schaltet seine Chat-Filter jetzt aus, solange der Chat eingeschränkt ist, und danach wieder ein
+
 ## 1.12.14
 - Fix: Beim Verkleinern des WoW-Fensters oder beim Öffnen großer Fenster wie der Karte (besonders mit Karten-Addons) konnte die Meldung "insecure scripts exceeded execution limit" erscheinen. Das Neuzeichnen der Chat-Fenster wird jetzt gebündelt und gedrosselt
 

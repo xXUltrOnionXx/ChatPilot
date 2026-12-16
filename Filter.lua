@@ -370,11 +370,7 @@ local FILTER_EVENTS = {
 	"CHAT_MSG_BN_WHISPER", "CHAT_MSG_BN_WHISPER_INFORM",
 }
 
-local AddFilter = ChatFrame_AddMessageEventFilter
-	or (ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter)
-if AddFilter then
-	for _, ev in ipairs(FILTER_EVENTS) do AddFilter(ev, Filter) end
-end
+for _, ev in ipairs(FILTER_EVENTS) do ns.AddChatFilter(ev, Filter) end
 
 -------------------------------------------------------------------------------
 -- Link clicks and mouse-over
