@@ -1,7 +1,14 @@
 # Changelog
 
-## 1.12.15
+## 1.12.17
 - Fix: In Kämpfen und Instanzen, wenn der Chat eingeschränkt ist, konnte beim Eintreffen eines Flüsterns die Fehlermeldung "attempt to perform string conversion on a secret string value" erscheinen. ChatPilot schaltet seine Chat-Filter jetzt aus, solange der Chat eingeschränkt ist, und danach wieder ein
+
+## 1.12.16 RC1
+- Whisper-Sendeversuche werden gegen das WoW-Ausgangsereignis geprüft; bei fehlender Rückmeldung nach acht Sekunden Warnung und, wenn möglich, Rückgabe des Entwurfs. Kein automatischer Neuversand.
+- ChatPilot-eigene Fenster führen keine externen Blizzard-Chatfilter mehr erneut aus; andere Addons filtern weiterhin den Blizzard-Chat.
+- Korrekturen bei fehlenden Sende-APIs, ungültigen Whisper-Zielen und Battle.net-Konversationen ohne Konto-ID.
+- Diagnose zählt nur Versuche/Bestätigungen/ungeklärte Sendungen, keine privaten Nachrichteninhalte.
+
 
 ## 1.12.14
 - Fix: Beim Verkleinern des WoW-Fensters oder beim Öffnen großer Fenster wie der Karte (besonders mit Karten-Addons) konnte die Meldung "insecure scripts exceeded execution limit" erscheinen. Das Neuzeichnen der Chat-Fenster wird jetzt gebündelt und gedrosselt
